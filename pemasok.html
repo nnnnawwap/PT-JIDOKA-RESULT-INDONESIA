@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data Pemasok - SupplierTrack | PT Jidoka Result Indonesia</title>
+
+  <!-- Google Fonts: Merriweather & Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,300&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap 5 CSS (CDN) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Bootstrap Icons (CDN) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+  <!-- Custom SupplierTrack Design System -->
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+  <!-- Decorative Blobs -->
+  <div class="canvas-blob blob-1"></div>
+  <div class="canvas-blob blob-2"></div>
+  <div class="canvas-blob blob-3"></div>
+
+  <!-- Main Floating App Card -->
+  <div class="app-wrapper">
+    <div class="app-card">
+      
+      <!-- Injected Left Sidebar -->
+      <aside id="app-sidebar" class="app-sidebar"></aside>
+
+      <!-- Main Application Container -->
+      <main class="app-main">
+        <!-- Injected Top Bar -->
+        <header id="app-topbar" class="app-topbar"></header>
+
+        <!-- Dynamic Content Body -->
+        <section class="app-content" id="app-content">
+
+          <!-- Header Section -->
+          <div class="d-flex align-items-center justify-content-between mb-2 flex-wrap gap-3">
+            <div>
+              <div class="text-uppercase fw-bold text-muted" style="font-size: 0.72rem; letter-spacing: 0.8px;">
+                Manajemen Rekanan &bull; Master Data
+              </div>
+              <h2 class="section-title mb-1">Direktori Data Pemasok</h2>
+              <p class="section-subtitle mb-0">Kelola dan pantau seluruh pemasok material &amp; suku cadang aktif PT Jidoka Result Indonesia.</p>
+            </div>
+            <div class="d-flex align-items-center gap-2 flex-wrap" id="pemasokActionArea">
+              <button type="button" class="btn-secondary-custom py-2 px-3" id="btnEksporSupplier" style="font-size: 0.82rem;">
+                <i class="bi bi-file-earmark-excel-fill text-success"></i> Ekspor Excel
+              </button>
+              <button type="button" class="btn-primary-custom" id="btnTambahPemasok">
+                <i class="bi bi-plus-lg"></i> Tambah Pemasok Baru
+              </button>
+            </div>
+          </div>
+
+          <!-- Stats Mini Cards -->
+          <div class="row g-3">
+            <div class="col-md-4">
+              <div class="stat-card stat-card-purple" style="min-height: 84px; padding: 16px 20px;">
+                <div class="stat-card-body">
+                  <div class="stat-card-value" id="statTotalSupplier" style="font-size: 1.6rem;">0</div>
+                  <div class="stat-card-label">Total Pemasok Terdaftar</div>
+                </div>
+                <div class="stat-card-icon-pill"><i class="bi bi-truck"></i></div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="stat-card stat-card-yellow" style="min-height: 84px; padding: 16px 20px;">
+                <div class="stat-card-body">
+                  <div class="stat-card-value" id="statSupplierAktif" style="font-size: 1.6rem;">0</div>
+                  <div class="stat-card-label">Pemasok Status Aktif</div>
+                </div>
+                <div class="stat-card-icon-pill"><i class="bi bi-check-circle-fill"></i></div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="stat-card stat-card-lavender" style="min-height: 84px; padding: 16px 20px;">
+                <div class="stat-card-body">
+                  <div class="stat-card-value" id="statSupplierNonaktif" style="font-size: 1.6rem;">0</div>
+                  <div class="stat-card-label">Pemasok Non-Aktif</div>
+                </div>
+                <div class="stat-card-icon-pill"><i class="bi bi-pause-circle-fill"></i></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Search & Filter Bar -->
+          <div class="card p-3 border-0 rounded-4 shadow-sm" style="background: #FFFFFF; border: 1px solid var(--border-light) !important;">
+            <div class="row g-2 align-items-center">
+              <div class="col-md-6">
+                <div class="input-group">
+                  <span class="input-group-text bg-light border-0" style="border-radius: var(--inner-radius) 0 0 var(--inner-radius);">
+                    <i class="bi bi-search text-muted"></i>
+                  </span>
+                  <input type="text" class="form-control-custom bg-light border-0" id="searchSupplierInput" placeholder="Cari nama pemasok, PIC, email, atau kota..." style="border-radius: 0 var(--inner-radius) var(--inner-radius) 0;">
+                </div>
+              </div>
+              <div class="col-md-3">
+                <select class="form-select-custom bg-light border-0" id="filterStatusSelect">
+                  <option value="">Semua Status</option>
+                  <option value="Aktif">Status: Aktif Saja</option>
+                  <option value="Nonaktif">Status: Nonaktif</option>
+                </select>
+              </div>
+              <div class="col-md-3 d-flex gap-2">
+                <select class="form-select-custom bg-light border-0" id="sortSupplierSelect">
+                  <option value="default">Urut: Default</option>
+                  <option value="name">Nama (A-Z)</option>
+                  <option value="perf">Performa Tertinggi</option>
+                </select>
+                <button type="button" class="btn-secondary-custom px-3" id="btnResetFilter" title="Reset Filter">
+                  <i class="bi bi-arrow-counterclockwise"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Table Container -->
+          <div class="custom-table-container">
+            <div class="table-responsive">
+              <table class="table-custom" id="supplierTable">
+                <thead>
+                  <tr>
+                    <th style="width: 48px;">No</th>
+                    <th>Nama Pemasok &amp; Lokasi</th>
+                    <th>Kontak Person</th>
+                    <th>Telepon &amp; Email</th>
+                    <th style="width: 165px;">Performa PO</th>
+                    <th style="width: 115px; text-align: center;">Status</th>
+                    <th style="width: 130px; text-align: center;">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="supplierTableBody">
+                  <!-- Injected via JavaScript -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Empty State Box -->
+          <div id="supplierEmptyState" class="empty-state-box d-none">
+            <div class="empty-state-icon"><i class="bi bi-inbox"></i></div>
+            <div class="empty-state-title">Data Pemasok Tidak Ditemukan</div>
+            <div class="empty-state-desc">Tidak ada data pemasok yang cocok dengan kata kunci atau filter status Anda.</div>
+          </div>
+
+        </section>
+      </main>
+
+    </div>
+  </div>
+
+  <!-- Modal Tambah / Edit Pemasok -->
+  <div class="modal fade" id="supplierModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content modal-content-custom">
+        <div class="modal-header-custom justify-content-between">
+          <div class="d-flex align-items-center gap-2">
+            <div class="modal-icon-badge"><i class="bi bi-truck"></i></div>
+            <h5 class="modal-title-custom" id="supplierModalTitle">Tambah Pemasok Baru</h5>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <form id="supplierForm" novalidate>
+          <div class="py-2">
+            <input type="hidden" id="supplierIdInput" value="">
+            
+            <div class="form-group mb-3">
+              <label class="form-label" for="namaSupplierInput">Nama Pemasok / Perusahaan <span class="text-danger">*</span></label>
+              <input type="text" class="form-control-custom" id="namaSupplierInput" placeholder="Contoh: PT Sumber Baja Perkasa" required>
+              <div class="invalid-feedback d-none" id="namaSupplierError">Nama pemasok wajib diisi.</div>
+            </div>
+
+            <div class="form-group mb-3">
+              <label class="form-label" for="alamatInput">Alamat Lengkap <span class="text-danger">*</span></label>
+              <textarea class="form-control-custom" id="alamatInput" rows="2" placeholder="Alamat kantor / gudang pemasok..." required></textarea>
+              <div class="invalid-feedback d-none" id="alamatError">Alamat lengkap wajib diisi.</div>
+            </div>
+
+            <div class="row g-2 mb-3">
+              <div class="col-md-6">
+                <div class="form-group mb-0">
+                  <label class="form-label" for="namaKontakInput">Nama Kontak / PIC <span class="text-danger">*</span></label>
+                  <input type="text" class="form-control-custom" id="namaKontakInput" placeholder="Nama PIC vendor" required>
+                  <div class="invalid-feedback d-none" id="namaKontakError">Nama kontak wajib diisi.</div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group mb-0">
+                  <label class="form-label" for="noTeleponInput">No. Telepon / WhatsApp <span class="text-danger">*</span></label>
+                  <input type="text" class="form-control-custom" id="noTeleponInput" placeholder="021-xxxx / 0812xxxx" required>
+                  <div class="invalid-feedback d-none" id="noTeleponError">Nomor telepon wajib diisi.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="row g-2 mb-3">
+              <div class="col-md-7">
+                <div class="form-group mb-0">
+                  <label class="form-label" for="emailInput">Email Perusahaan <span class="text-danger">*</span></label>
+                  <input type="email" class="form-control-custom" id="emailInput" placeholder="sales@perusahaan.com" required>
+                  <div class="invalid-feedback d-none" id="emailError">Format email tidak valid.</div>
+                </div>
+              </div>
+              <div class="col-md-5">
+                <div class="form-group mb-0">
+                  <label class="form-label" for="statusInput">Status Kerja Sama</label>
+                  <select class="form-select-custom" id="statusInput">
+                    <option value="Aktif">Aktif</option>
+                    <option value="Nonaktif">Nonaktif</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+          </div>
+          <div class="modal-footer-custom">
+            <button type="button" class="btn-secondary-custom" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn-primary-custom" id="btnSimpanSupplier">
+              <i class="bi bi-check-lg"></i> Simpan Pemasok
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Detail & Histori PO Pemasok -->
+  <div class="modal fade" id="supplierDetailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content modal-content-custom">
+        <div class="modal-header-custom justify-content-between">
+          <div class="d-flex align-items-center gap-2">
+            <div class="modal-icon-badge"><i class="bi bi-building"></i></div>
+            <div>
+              <h5 class="modal-title-custom" id="detailSupTitle">-</h5>
+              <div class="text-muted small" id="detailSupSub">-</div>
+            </div>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <div id="detailSupBody" class="py-2"></div>
+        <div class="modal-footer-custom" id="detailSupFooter"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap 5 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <!-- Core Scripts -->
+  <script src="assets/js/rules.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/app.js"></script>
+
+  <!-- Page Logic -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // 1. Auth Guard
+      const isAuthorized = SupplierAuth.requireAuth(['Admin Sistem', 'Staf Purchasing', 'Manajer Pengadaan']);
+      if (!isAuthorized) return;
+
+      const currentUser = SupplierAuth.getCurrentUser();
+      const isPurchasingOrAdmin = currentUser && (currentUser.nama_role === 'Staf Purchasing' || currentUser.nama_role === 'Admin Sistem');
+
+      // 2. Initialize Shell
+      SupplierApp.initShell({
+        pageTitle: 'Data Pemasok',
+        activeNavId: 'pemasok',
+        allowedRoles: ['Admin Sistem', 'Staf Purchasing', 'Manajer Pengadaan']
+      });
+
+      if (!isPurchasingOrAdmin) {
+        const addBtn = document.getElementById('btnTambahPemasok');
+        if (addBtn) addBtn.classList.add('d-none');
+      }
+
+      const supplierModalEl = document.getElementById('supplierModal');
+      const bsModal = new bootstrap.Modal(supplierModalEl);
+      const bsDetailModal = new bootstrap.Modal(document.getElementById('supplierDetailModal'));
+
+      const tbody = document.getElementById('supplierTableBody');
+      const emptyState = document.getElementById('supplierEmptyState');
+      const searchInput = document.getElementById('searchSupplierInput');
+      const filterStatus = document.getElementById('filterStatusSelect');
+      const sortSelect = document.getElementById('sortSupplierSelect');
+      const btnReset = document.getElementById('btnResetFilter');
+      const supplierForm = document.getElementById('supplierForm');
+
+      // Pre-fill search from URL query param (e.g. Ctrl+K)
+      const urlSearch = new URLSearchParams(window.location.search).get('search');
+      if (urlSearch) searchInput.value = urlSearch;
+
+      function computeSupplierMetrics(supplierId) {
+        const allPOs = SupplierDB.getAll('purchase_order') || [];
+        const allDetails = SupplierDB.getAll('po_detail') || [];
+        const allReceipts = SupplierDB.getAll('receipt_detail') || [];
+
+        const supPOs = allPOs.filter(p => p.supplier_id === supplierId);
+        let ordered = 0;
+        let received = 0;
+        let valPORec = 0;
+        let valActual = 0;
+        supPOs.forEach(po => {
+          allDetails.filter(d => d.po_id === po.po_id).forEach(line => {
+            const qOrd = Number(line.qty_dipesan) || 0;
+            const hargaPO = Number(line.harga_satuan) || 0;
+            const qRec = SupplierRules.calculateCumulativeQty(line.po_detail_id, allReceipts);
+            const pInfo = SupplierRules.calculateWeightedAvgPrice(line.po_detail_id, allReceipts, hargaPO);
+            ordered += qOrd;
+            received += qRec;
+            valPORec += qRec * hargaPO;
+            valActual += pInfo.totalReceivedValue;
+          });
+        });
+
+        const pct = ordered > 0 ? Math.round(((received / ordered) * 100) * 10) / 10 : null;
+        const statusHarga = received > 0 ? SupplierRules.determinePriceConformityStatus(valActual, valPORec) : 'Belum Dinilai';
+        return { poCount: supPOs.length, ordered, received, pct, valPORec, valActual, statusHarga, pos: supPOs };
+      }
+
+      function updateStats() {
+        const all = SupplierDB.getAll('supplier');
+        const aktif = all.filter(s => s.status === 'Aktif').length;
+        const nonaktif = all.filter(s => s.status !== 'Aktif').length;
+        document.getElementById('statTotalSupplier').innerText = all.length;
+        document.getElementById('statSupplierAktif').innerText = aktif;
+        document.getElementById('statSupplierNonaktif').innerText = nonaktif;
+      }
+
+      function renderTable() {
+        const query = searchInput.value.trim().toLowerCase();
+        const statusFilter = filterStatus.value;
+        const sortBy = sortSelect.value;
+        const suppliers = SupplierDB.getAll('supplier').map(s => ({
+          ...s,
+          metrics: computeSupplierMetrics(s.supplier_id)
+        }));
+
+        let filtered = suppliers.filter(s => {
+          const matchQuery = !query ||
+            (s.nama_supplier && s.nama_supplier.toLowerCase().includes(query)) ||
+            (s.nama_kontak && s.nama_kontak.toLowerCase().includes(query)) ||
+            (s.alamat && s.alamat.toLowerCase().includes(query)) ||
+            (s.email && s.email.toLowerCase().includes(query)) ||
+            (s.no_telepon && s.no_telepon.toLowerCase().includes(query));
+          const matchStatus = !statusFilter || s.status === statusFilter;
+          return matchQuery && matchStatus;
+        });
+
+        if (sortBy === 'name') {
+          filtered.sort((a, b) => a.nama_supplier.localeCompare(b.nama_supplier));
+        } else if (sortBy === 'perf') {
+          filtered.sort((a, b) => (b.metrics.pct ?? -1) - (a.metrics.pct ?? -1));
+        }
+
+        updateStats();
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = '';
+          emptyState.classList.remove('d-none');
+          return;
+        }
+
+        emptyState.classList.add('d-none');
+        tbody.innerHTML = filtered.map((s, idx) => {
+          const isAktif = s.status === 'Aktif';
+          const m = s.metrics;
+          let perfHtml = `<span class="text-muted small">Belum ada PO</span>`;
+          if (m.poCount > 0) {
+            const pctVal = m.pct !== null ? m.pct : 0;
+            const st = pctVal === 100 ? 'Sesuai' : (pctVal < 100 ? 'Under-supply' : 'Over-supply');
+            perfHtml = `
+              <div class="d-flex justify-content-between align-items-center mb-1" style="font-size: 0.74rem;">
+                <span class="fw-semibold">${m.poCount} PO</span>
+                <span class="fw-bold ${pctVal === 100 ? 'text-success' : (pctVal < 100 ? 'text-warning' : 'text-danger')}">Qty ${pctVal}%</span>
+              </div>
+              ${SupplierApp.renderProgressBar(pctVal, st)}
+              <div class="mt-1">${SupplierApp.getPriceBadgeHtml(m.statusHarga)}</div>
+            `;
+          }
+
+          return `
+            <tr>
+              <td class="text-muted fw-semibold">${idx + 1}</td>
+              <td>
+                <div class="fw-bold text-dark">${SupplierApp.escapeHtml(s.nama_supplier)}</div>
+                <div class="text-muted small text-truncate" style="max-width: 280px;" title="${SupplierApp.escapeHtml(s.alamat)}">
+                  <i class="bi bi-geo-alt me-1"></i>${SupplierApp.escapeHtml(s.alamat)}
+                </div>
+              </td>
+              <td>
+                <div class="fw-medium">${SupplierApp.escapeHtml(s.nama_kontak || '-')}</div>
+                <div class="text-muted small">PIC Resmi</div>
+              </td>
+              <td>
+                <div>
+                  <a href="tel:${SupplierApp.escapeHtml(s.no_telepon)}" class="text-decoration-none text-dark small fw-medium">
+                    <i class="bi bi-telephone text-primary me-1"></i>${SupplierApp.escapeHtml(s.no_telepon)}
+                  </a>
+                </div>
+                <div>
+                  <a href="mailto:${SupplierApp.escapeHtml(s.email)}" class="text-decoration-none text-muted small">
+                    <i class="bi bi-envelope me-1"></i>${SupplierApp.escapeHtml(s.email)}
+                  </a>
+                </div>
+              </td>
+              <td>${perfHtml}</td>
+              <td class="text-center">
+                ${isPurchasingOrAdmin ? `
+                  <div class="d-inline-flex flex-column align-items-center gap-1">
+                    <label class="switch-control" title="Klik untuk ubah status Aktif/Nonaktif">
+                      <input type="checkbox" class="toggle-sup-status" data-id="${s.supplier_id}" ${isAktif ? 'checked' : ''}>
+                      <span class="switch-slider"></span>
+                    </label>
+                    <span class="small fw-semibold ${isAktif ? 'text-success' : 'text-muted'}" style="font-size: 0.68rem;">${s.status}</span>
+                  </div>
+                ` : `
+                  <span class="${isAktif ? 'badge-open' : 'badge-closed'}">
+                    ${s.status}
+                  </span>
+                `}
+              </td>
+              <td class="text-center">
+                <div class="d-flex align-items-center justify-content-center gap-1">
+                  <button type="button" class="action-icon-btn btn-detail" data-id="${s.supplier_id}" title="Lihat Detail & Histori PO">
+                    <i class="bi bi-eye"></i>
+                  </button>
+                  ${isPurchasingOrAdmin ? `
+                    <button type="button" class="action-icon-btn btn-edit" data-id="${s.supplier_id}" title="Ubah Data">
+                      <i class="bi bi-pencil"></i>
+                    </button>
+                    <button type="button" class="action-icon-btn danger btn-delete" data-id="${s.supplier_id}" data-name="${SupplierApp.escapeHtml(s.nama_supplier)}" title="Hapus Pemasok">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  ` : ''}
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        // Bind Detail
+        tbody.querySelectorAll('.btn-detail').forEach(btn => {
+          btn.addEventListener('click', () => openDetailModal(Number(btn.getAttribute('data-id'))));
+        });
+
+        if (isPurchasingOrAdmin) {
+          tbody.querySelectorAll('.toggle-sup-status').forEach(chk => {
+            chk.addEventListener('change', () => {
+              const id = Number(chk.getAttribute('data-id'));
+              const nextStatus = chk.checked ? 'Aktif' : 'Nonaktif';
+              const updated = SupplierDB.update('supplier', id, { status: nextStatus });
+              if (updated) {
+                SupplierApp.showToast(`Status "${updated.nama_supplier}" diubah menjadi ${nextStatus}.`, 'info');
+                renderTable();
+              }
+            });
+          });
+
+          tbody.querySelectorAll('.btn-edit').forEach(btn => {
+            btn.addEventListener('click', () => openEditModal(Number(btn.getAttribute('data-id'))));
+          });
+
+          tbody.querySelectorAll('.btn-delete').forEach(btn => {
+            btn.addEventListener('click', () => {
+              confirmDelete(Number(btn.getAttribute('data-id')), btn.getAttribute('data-name'));
+            });
+          });
+        }
+      }
+
+      function openDetailModal(id) {
+        const sup = SupplierDB.getById('supplier', id);
+        if (!sup) return;
+        const m = computeSupplierMetrics(id);
+
+        document.getElementById('detailSupTitle').innerText = sup.nama_supplier;
+        document.getElementById('detailSupSub').innerText = `PIC: ${sup.nama_kontak} • ${sup.no_telepon} • ${sup.email}`;
+
+        const poListHtml = m.pos.length > 0
+          ? m.pos.map(p => `
+              <a href="detail-evaluasi.html?po_id=${p.po_id}" class="d-flex align-items-center justify-content-between p-2 rounded-3 border text-decoration-none mb-2" style="background: #F4FAFD; color: var(--text);">
+                <div>
+                  <span class="fw-bold font-monospace small">${SupplierApp.escapeHtml(p.no_po)}</span>
+                  <span class="text-muted small ms-2">${SupplierApp.formatShortIndoDate(p.tanggal_po)}</span>
+                  <div class="text-muted" style="font-size: 0.72rem;">${SupplierApp.escapeHtml(p.keterangan || '-')}</div>
+                </div>
+                <span class="${p.status_po === 'Open' ? 'badge-open' : 'badge-closed'}">${p.status_po}</span>
+              </a>
+            `).join('')
+          : `<div class="text-muted small text-center py-3">Belum ada riwayat Purchase Order untuk pemasok ini.</div>`;
+
+        document.getElementById('detailSupBody').innerHTML = `
+          <div class="p-3 rounded-3 border mb-3" style="background: #F4FAFD;">
+            <div class="row g-2 small">
+              <div class="col-md-8"><strong>Alamat:</strong><br><span class="text-muted">${SupplierApp.escapeHtml(sup.alamat)}</span></div>
+              <div class="col-md-4 text-md-end">
+                <strong>Skor Pemenuhan:</strong><br>
+                <span class="fw-bold text-primary" style="font-size: 1.15rem;">${m.pct !== null ? m.pct + '%' : 'N/A'}</span>
+                <div class="text-muted" style="font-size: 0.7rem;">${m.received.toLocaleString('id-ID')} / ${m.ordered.toLocaleString('id-ID')} unit</div>
+              </div>
+            </div>
+          </div>
+          <div class="fw-bold small text-uppercase text-muted mb-2" style="letter-spacing: 0.5px;">Riwayat Purchase Order (${m.poCount})</div>
+          <div style="max-height: 220px; overflow-y: auto;">${poListHtml}</div>
+        `;
+
+        const footer = document.getElementById('detailSupFooter');
+        footer.innerHTML = `<button type="button" class="btn-secondary-custom" data-bs-dismiss="modal">Tutup</button>`;
+        if (isPurchasingOrAdmin && sup.status === 'Aktif') {
+          footer.innerHTML += `
+            <a href="buat-po.html?supplier_id=${sup.supplier_id}" class="btn-primary-custom text-decoration-none">
+              <i class="bi bi-plus-circle"></i> Buat PO untuk Pemasok Ini
+            </a>
+          `;
+        }
+
+        bsDetailModal.show();
+      }
+
+      function clearValidation() {
+        supplierForm.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+        supplierForm.querySelectorAll('.invalid-feedback').forEach(el => el.classList.add('d-none'));
+      }
+
+      const btnTambah = document.getElementById('btnTambahPemasok');
+      if (btnTambah) {
+        btnTambah.addEventListener('click', () => {
+          clearValidation();
+          document.getElementById('supplierModalTitle').innerText = 'Tambah Pemasok Baru';
+          document.getElementById('supplierIdInput').value = '';
+          supplierForm.reset();
+          document.getElementById('statusInput').value = 'Aktif';
+          bsModal.show();
+        });
+      }
+
+      function openEditModal(id) {
+        const item = SupplierDB.getById('supplier', id);
+        if (!item) return;
+        clearValidation();
+        document.getElementById('supplierModalTitle').innerText = 'Ubah Data Pemasok';
+        document.getElementById('supplierIdInput').value = item.supplier_id;
+        document.getElementById('namaSupplierInput').value = item.nama_supplier;
+        document.getElementById('alamatInput').value = item.alamat;
+        document.getElementById('namaKontakInput').value = item.nama_kontak;
+        document.getElementById('noTeleponInput').value = item.no_telepon;
+        document.getElementById('emailInput').value = item.email;
+        document.getElementById('statusInput').value = item.status || 'Aktif';
+        bsModal.show();
+      }
+
+      function confirmDelete(id, name) {
+        SupplierApp.showConfirmModal({
+          title: 'Hapus Pemasok?',
+          message: `Apakah Anda yakin ingin menghapus <strong>${SupplierApp.escapeHtml(name)}</strong> dari daftar pemasok? Tindakan ini tidak dapat dibatalkan.`,
+          confirmText: 'Ya, Hapus Pemasok',
+          cancelText: 'Batal',
+          isDanger: true,
+          onConfirm: () => {
+            SupplierDB.delete('supplier', id);
+            SupplierApp.showToast(`Pemasok ${name} berhasil dihapus.`, 'success');
+            renderTable();
+          }
+        });
+      }
+
+      supplierForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        clearValidation();
+
+        const idVal = document.getElementById('supplierIdInput').value;
+        const namaEl = document.getElementById('namaSupplierInput');
+        const alamatEl = document.getElementById('alamatInput');
+        const kontakEl = document.getElementById('namaKontakInput');
+        const telpEl = document.getElementById('noTeleponInput');
+        const emailEl = document.getElementById('emailInput');
+        const status = document.getElementById('statusInput').value;
+
+        let hasErr = false;
+        const checks = [
+          [namaEl, 'namaSupplierError', v => v.length >= 2],
+          [alamatEl, 'alamatError', v => v.length >= 4],
+          [kontakEl, 'namaKontakError', v => v.length >= 2],
+          [telpEl, 'noTeleponError', v => v.length >= 6],
+          [emailEl, 'emailError', v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)]
+        ];
+
+        checks.forEach(([el, errId, validator]) => {
+          if (!validator(el.value.trim())) {
+            el.classList.add('is-invalid');
+            document.getElementById(errId).classList.remove('d-none');
+            hasErr = true;
+          }
+        });
+
+        if (hasErr) {
+          SupplierApp.showToast('Periksa kembali kolom yang ditandai merah.', 'warning');
+          return;
+        }
+
+        const payload = {
+          nama_supplier: namaEl.value.trim(),
+          alamat: alamatEl.value.trim(),
+          nama_kontak: kontakEl.value.trim(),
+          no_telepon: telpEl.value.trim(),
+          email: emailEl.value.trim(),
+          status: status
+        };
+
+        if (idVal) {
+          SupplierDB.update('supplier', Number(idVal), payload);
+          SupplierApp.showToast(`Data pemasok "${payload.nama_supplier}" berhasil diperbarui.`, 'success');
+        } else {
+          SupplierDB.insert('supplier', payload);
+          SupplierApp.showToast(`Pemasok baru "${payload.nama_supplier}" berhasil ditambahkan.`, 'success');
+        }
+
+        bsModal.hide();
+        renderTable();
+      });
+
+      // Ekspor Excel
+      document.getElementById('btnEksporSupplier').addEventListener('click', () => {
+        if (typeof XLSX === 'undefined') {
+          SupplierApp.showToast('Pustaka Excel sedang dimuat.', 'warning');
+          return;
+        }
+        const suppliers = SupplierDB.getAll('supplier') || [];
+        const rows = [
+          ['PT JIDOKA RESULT INDONESIA - DIREKTORI PEMASOK'],
+          [`Tanggal Unduh: ${new Date().toISOString().slice(0, 10)}`],
+          [],
+          ['NO', 'NAMA PEMASOK', 'ALAMAT', 'PIC', 'TELEPON', 'EMAIL', 'STATUS', 'TOTAL PO', 'PERFORMA (%)']
+        ];
+        suppliers.forEach((s, i) => {
+          const m = computeSupplierMetrics(s.supplier_id);
+          rows.push([i + 1, s.nama_supplier, s.alamat, s.nama_kontak, s.no_telepon, s.email, s.status, m.poCount, m.pct !== null ? m.pct : '-']);
+        });
+        const wb = XLSX.utils.book_new();
+        const ws = XLSX.utils.aoa_to_sheet(rows);
+        ws['!cols'] = [{ wch: 5 }, { wch: 28 }, { wch: 42 }, { wch: 22 }, { wch: 16 }, { wch: 28 }, { wch: 12 }, { wch: 10 }, { wch: 14 }];
+        XLSX.utils.book_append_sheet(wb, ws, 'Data Pemasok');
+        XLSX.writeFile(wb, `Data_Pemasok_PT_Jidoka_${new Date().toISOString().slice(0, 10)}.xlsx`);
+        SupplierApp.showToast('Direktori pemasok berhasil diekspor ke Excel!', 'success');
+      });
+
+      searchInput.addEventListener('input', renderTable);
+      filterStatus.addEventListener('change', renderTable);
+      sortSelect.addEventListener('change', renderTable);
+      btnReset.addEventListener('click', () => {
+        searchInput.value = '';
+        filterStatus.value = '';
+        sortSelect.value = 'default';
+        renderTable();
+      });
+
+      renderTable();
+    });
+  </script>
+</body>
+</html>

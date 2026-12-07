@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Akses Sistem - SupplierTrack | PT Jidoka Result Indonesia</title>
+
+  <!-- Google Fonts: Merriweather & Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,300&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap 5 CSS (CDN) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Bootstrap Icons (CDN) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+  <!-- Custom SupplierTrack Design System -->
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+  <!-- Decorative Blobs -->
+  <div class="canvas-blob blob-1"></div>
+  <div class="canvas-blob blob-2"></div>
+  <div class="canvas-blob blob-3"></div>
+
+  <div class="app-wrapper">
+    <div class="login-card" style="width: 100%; max-width: 510px; padding: 34px 32px;">
+
+      <!-- Brand Header -->
+      <div class="text-center mb-3">
+        <img src="assets/img/logo-jidoka.png" alt="Logo PT Jidoka Result Indonesia" class="brand-logo-img-lg mb-2">
+        <h2 class="brand-name" style="font-size: 1.45rem; margin-bottom: 2px;">SupplierTrack</h2>
+        <div class="brand-sub" style="font-size: 0.7rem; letter-spacing: 0.8px;">PT JIDOKA RESULT INDONESIA</div>
+        <p class="text-muted mt-1 mb-0" style="font-size: 0.8rem;">Sistem Evaluasi Kuantitas, Harga &amp; Performa Pengadaan</p>
+      </div>
+
+      <!-- Add-account context notice -->
+      <div id="addAccountBanner" class="p-2 px-3 mb-3 rounded-3 border d-none" style="background: var(--info-bg); border-color: var(--lavender-border) !important; font-size: 0.75rem; color: var(--primary-dark);">
+        <i class="bi bi-person-plus-fill me-1"></i>
+        Masuk ke akun tambahan tanpa menutup sesi aktif sebelumnya (mendukung pindah akun cepat untuk peran yang sama).
+      </div>
+
+      <!-- Active Session Notice -->
+      <div id="activeSessionBox" class="p-3 mb-3 rounded-3 border d-none" style="background: var(--lavender-subtle); border-color: var(--lavender-border) !important;">
+        <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+          <div class="d-flex align-items-center gap-2">
+            <div class="user-avatar-initials" id="activeSessionInitials" style="width: 34px; height: 34px;">SR</div>
+            <div>
+              <div class="fw-bold" style="font-size: 0.82rem;" id="activeSessionName">-</div>
+              <div class="text-muted" style="font-size: 0.72rem;" id="activeSessionRole">-</div>
+            </div>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <button type="button" id="btnQuickLogout" class="btn-secondary-custom" style="padding: 5px 10px; font-size: 0.74rem;" title="Keluar dari sesi ini">
+              <i class="bi bi-box-arrow-right"></i>
+            </button>
+            <a href="dashboard.html" class="btn-primary-custom" style="padding: 6px 14px; font-size: 0.78rem;">
+              Dashboard <i class="bi bi-arrow-right"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Auth Switcher: ONLY 2 Tabs (Masuk | Daftar Akun) -->
+      <div class="auth-mode-tabs" id="mainAuthTabs" style="grid-template-columns: repeat(2, 1fr);" role="tablist">
+        <button type="button" class="auth-mode-tab active" data-auth-tab="login">
+          <i class="bi bi-box-arrow-in-right"></i> Masuk
+        </button>
+        <button type="button" class="auth-mode-tab" data-auth-tab="register">
+          <i class="bi bi-person-plus"></i> Daftar Akun
+        </button>
+      </div>
+
+      <!-- ================================================================
+           PANEL 1: LOGIN (Separated Real Account vs Demo Mode)
+           ================================================================ -->
+      <div id="panelLogin">
+
+        <!-- Real vs Demo Sub-Switch -->
+        <div class="d-flex align-items-center justify-content-between p-1 mb-3 rounded-3 border" style="background: #F4FAFD; border-color: var(--border-light) !important;">
+          <button type="button" class="btn btn-sm flex-grow-1 fw-semibold login-type-btn active" data-login-mode="real" style="border-radius: 9px; font-size: 0.76rem; padding: 6px 10px; background: #FFFFFF; color: var(--primary-dark); box-shadow: var(--shadow-sm);">
+            <i class="bi bi-person-check-fill me-1"></i> Akun Asli / Terdaftar
+          </button>
+          <button type="button" class="btn btn-sm flex-grow-1 fw-semibold login-type-btn" data-login-mode="demo" style="border-radius: 9px; font-size: 0.76rem; padding: 6px 10px; background: transparent; color: var(--text-muted);">
+            <i class="bi bi-lightning-charge-fill me-1"></i> Mode Akun Demo
+          </button>
+        </div>
+
+        <!-- SUB-PANEL 1A: AKUN ASLI -->
+        <div id="subPanelRealLogin">
+          <form id="loginForm" novalidate>
+
+            <!-- Role Dropdown -->
+            <div class="form-group mb-3">
+              <label class="form-label" for="loginRoleSelect">Peran / Role Akses <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text">
+                  <i class="bi bi-shield-check"></i>
+                </span>
+                <select class="form-select-custom" id="loginRoleSelect" required>
+                  <option value="">-- Pilih Peran / Role --</option>
+                  <option value="Staf Purchasing" selected>Staf Purchasing</option>
+                  <option value="Staf Gudang">Staf Gudang</option>
+                  <option value="Manajer Pengadaan">Manajer Pengadaan</option>
+                  <option value="Admin Sistem">Admin Sistem</option>
+                </select>
+              </div>
+              <div class="invalid-feedback d-none" id="loginRoleError"></div>
+            </div>
+
+            <!-- Username Field -->
+            <div class="form-group mb-3">
+              <label class="form-label" for="usernameInput">Username <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text">
+                  <i class="bi bi-person"></i>
+                </span>
+                <input type="text" class="form-control-custom" id="usernameInput" placeholder="Contoh: dewi.purchasing" autocomplete="username" required>
+              </div>
+              <div class="invalid-feedback d-none" id="usernameError"></div>
+            </div>
+
+            <!-- Password Field -->
+            <div class="form-group mb-2">
+              <label class="form-label" for="passwordInput">Password <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text">
+                  <i class="bi bi-lock"></i>
+                </span>
+                <input type="password" class="form-control-custom" id="passwordInput" placeholder="Masukkan password akun Anda" style="border-right: none;" autocomplete="current-password" required>
+                <button type="button" class="password-toggle-btn" id="btnTogglePassword" title="Tampilkan/Sembunyikan Password" tabindex="-1">
+                  <i class="bi bi-eye" id="togglePasswordIcon"></i>
+                </button>
+              </div>
+              <div class="invalid-feedback d-none" id="passwordError"></div>
+              <div id="capsLockWarning" class="text-warning small mt-1 d-none" style="font-size: 0.73rem; font-weight: 500;">
+                <i class="bi bi-capslock-fill me-1"></i>Caps Lock sedang aktif
+              </div>
+            </div>
+
+            <!-- Single Forgot Password Link right below Password -->
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <div class="form-check mb-0">
+                <input class="form-check-input" type="checkbox" id="rememberUserCheck" checked style="cursor: pointer;">
+                <label class="form-check-label text-muted" for="rememberUserCheck" style="font-size: 0.76rem; cursor: pointer;">
+                  Ingat akun terakhir
+                </label>
+              </div>
+              <button type="button" class="btn btn-link p-0 text-decoration-none fw-semibold" id="btnGoForgot" style="font-size: 0.76rem; color: var(--primary-dark);">
+                Lupa sandi / akun?
+              </button>
+            </div>
+
+            <!-- Alert Error Box -->
+            <div id="loginAlertBox" class="alert alert-danger py-2 px-3 d-none mb-3" style="font-size: 0.78rem; border-radius: 10px;"></div>
+
+            <!-- Submit Button -->
+            <button type="submit" class="btn-primary-custom w-100 justify-content-center py-2" id="btnLoginSubmit">
+              <i class="bi bi-box-arrow-in-right"></i> <span>Masuk ke Sistem</span>
+            </button>
+
+            <!-- Info akun karyawan resmi untuk uji coba multi-akun -->
+            <div class="mt-3 p-2 px-3 rounded-3 border" style="background: #F4FAFD; border-color: var(--border-light) !important; font-size: 0.72rem; color: var(--text-muted);">
+              <i class="bi bi-shield-lock text-primary me-1"></i>
+              <strong>Akun Terdaftar:</strong> Gunakan akun yang Anda daftarkan melalui <em>Daftar Akun</em>, atau akun karyawan internal (mis. <code>dewi.purchasing</code> / <code>rizky.purchasing</code>, sandi: <code>Jidoka#2026</code>).
+            </div>
+          </form>
+        </div>
+
+        <!-- SUB-PANEL 1B: MODE AKUN DEMO -->
+        <div id="subPanelDemoLogin" class="d-none">
+          <div class="p-2 px-3 rounded-3 border mb-3" style="background: var(--yellow-light); border-color: #F0D075 !important; font-size: 0.74rem; color: #5C4600;">
+            <i class="bi bi-info-circle-fill me-1"></i>
+            <strong>Mode Simulasi Demo:</strong> Akun demo terpisah dari akun asli untuk keperluan pratinjau peran sistem (Password demo: <code>demo123</code>).
+          </div>
+
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <span class="text-uppercase fw-bold text-muted" style="font-size: 0.68rem; letter-spacing: 0.5px;">
+              Pilih Peran Simulasi
+            </span>
+            <label class="d-inline-flex align-items-center gap-1 text-muted" style="font-size: 0.72rem; cursor: pointer;">
+              <input type="checkbox" id="autoLoginDemoCheck" class="form-check-input mt-0" checked style="width: 14px; height: 14px;">
+              <span>Langsung masuk saat klik</span>
+            </label>
+          </div>
+
+          <div class="demo-account-pills mt-0 mb-3" id="demoPillsContainer">
+            <button type="button" class="demo-pill-btn active" data-user="purchasing" data-role="Staf Purchasing">
+              <span class="demo-pill-role"><i class="bi bi-cart-check me-1"></i>Staf Purchasing</span>
+              <span class="demo-pill-user">user: purchasing</span>
+            </button>
+            <button type="button" class="demo-pill-btn" data-user="gudang" data-role="Staf Gudang">
+              <span class="demo-pill-role"><i class="bi bi-box-seam me-1"></i>Staf Gudang</span>
+              <span class="demo-pill-user">user: gudang</span>
+            </button>
+            <button type="button" class="demo-pill-btn" data-user="manajer" data-role="Manajer Pengadaan">
+              <span class="demo-pill-role"><i class="bi bi-graph-up-arrow me-1"></i>Manajer Pengadaan</span>
+              <span class="demo-pill-user">user: manajer</span>
+            </button>
+            <button type="button" class="demo-pill-btn" data-user="admin" data-role="Admin Sistem">
+              <span class="demo-pill-role"><i class="bi bi-shield-lock me-1"></i>Admin Sistem</span>
+              <span class="demo-pill-user">user: admin</span>
+            </button>
+          </div>
+
+          <div class="p-2 px-3 rounded-3 border mb-3" style="background: #F4FAFD; border-color: var(--border-light) !important; font-size: 0.73rem; color: var(--text-muted);">
+            <i class="bi bi-person-badge text-primary me-1"></i>
+            <span id="demoRolePreviewText">Staf Purchasing: Mengelola data pemasok, menerbitkan Purchase Order baru, dan memantau laporan.</span>
+          </div>
+
+          <button type="button" class="btn-primary-custom w-100 justify-content-center py-2" id="btnDemoLoginGo">
+            <i class="bi bi-play-circle-fill"></i> Masuk sebagai <span id="demoSelectedBtnLabel">Staf Purchasing</span>
+          </button>
+        </div>
+
+      </div>
+
+      <!-- ================================================================
+           PANEL 2: DAFTAR AKUN BARU (3-Step Security Registration)
+           ================================================================ -->
+      <div id="panelRegister" class="d-none">
+        <div class="auth-stepper" id="regStepper">
+          <div class="auth-step-item active" data-step="1">
+            <span class="auth-step-dot">1</span>
+            <span>Identitas</span>
+          </div>
+          <div class="auth-step-item" data-step="2">
+            <span class="auth-step-dot">2</span>
+            <span>Keamanan</span>
+          </div>
+          <div class="auth-step-item" data-step="3">
+            <span class="auth-step-dot">3</span>
+            <span>Verifikasi</span>
+          </div>
+        </div>
+
+        <div id="regAlertBox" class="alert alert-danger py-2 px-3 d-none mb-3" style="font-size: 0.78rem; border-radius: 10px;"></div>
+
+        <!-- Step 1: Identity & Role -->
+        <div id="regStep1">
+          <div class="form-group mb-3">
+            <label class="form-label" for="regRoleSelect">Peran / Role yang Diajukan <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-shield-check"></i></span>
+              <select class="form-select-custom" id="regRoleSelect">
+                <option value="">-- Pilih Peran / Role --</option>
+                <option value="2">Staf Purchasing</option>
+                <option value="3">Staf Gudang</option>
+                <option value="4">Manajer Pengadaan</option>
+                <option value="1">Admin Sistem</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group mb-3">
+            <label class="form-label" for="regNamaInput">Nama Lengkap &amp; Gelar <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-person-vcard"></i></span>
+              <input type="text" class="form-control-custom" id="regNamaInput" placeholder="Contoh: Rina Marlina, S.E.">
+            </div>
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-sm-6">
+              <label class="form-label" for="regEmailInput">Email Perusahaan <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                <input type="email" class="form-control-custom" id="regEmailInput" placeholder="nama@jidoka.co.id">
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label" for="regPhoneInput">No. WhatsApp <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+                <input type="text" class="form-control-custom" id="regPhoneInput" placeholder="0812-xxxx-xxxx">
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group mb-3">
+            <label class="form-label" for="regUsernameInput">Username Login <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-at"></i></span>
+              <input type="text" class="form-control-custom" id="regUsernameInput" placeholder="huruf kecil tanpa spasi (min 4 karakter)">
+            </div>
+            <div id="regUsernameFeedback" class="small mt-1 text-muted" style="font-size: 0.71rem;"></div>
+          </div>
+
+          <button type="button" class="btn-primary-custom w-100 justify-content-center py-2" id="btnRegNext1">
+            Lanjut ke Keamanan Sandi <i class="bi bi-arrow-right"></i>
+          </button>
+        </div>
+
+        <!-- Step 2: Strong Password & Security Question -->
+        <div id="regStep2" class="d-none">
+          <div class="form-group mb-3">
+            <label class="form-label" for="regPassInput">Kata Sandi Aman <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-lock"></i></span>
+              <input type="password" class="form-control-custom" id="regPassInput" placeholder="Minimal 8 karakter kombinasi" style="border-right: none;">
+              <button type="button" class="password-toggle-btn" id="btnToggleRegPass" tabindex="-1">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+            <div class="pwd-strength-track">
+              <div class="pwd-strength-fill" id="regPwdStrengthFill"></div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-1" style="font-size: 0.72rem;">
+              <span class="text-muted">Kekuatan sandi:</span>
+              <strong id="regPwdStrengthLabel" style="color: var(--text-muted);">Belum diisi</strong>
+            </div>
+            <div class="pwd-rules-grid" id="regPwdChecklist">
+              <div class="pwd-rule-item" data-rule="length"><i class="bi bi-circle"></i> Min. 8 karakter</div>
+              <div class="pwd-rule-item" data-rule="upper"><i class="bi bi-circle"></i> Huruf besar (A-Z)</div>
+              <div class="pwd-rule-item" data-rule="lower"><i class="bi bi-circle"></i> Huruf kecil (a-z)</div>
+              <div class="pwd-rule-item" data-rule="numberOrSymbol"><i class="bi bi-circle"></i> Angka / simbol</div>
+            </div>
+          </div>
+
+          <div class="form-group mb-3">
+            <label class="form-label" for="regPassConfirmInput">Konfirmasi Kata Sandi <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-shield-lock"></i></span>
+              <input type="password" class="form-control-custom" id="regPassConfirmInput" placeholder="Ulangi kata sandi">
+            </div>
+            <div id="regConfirmFeedback" class="small mt-1" style="font-size: 0.71rem;"></div>
+          </div>
+
+          <div class="form-group mb-3">
+            <label class="form-label" for="regSecQuestion">Pertanyaan Keamanan Pemulihan <span class="text-danger">*</span></label>
+            <div class="input-group mb-2">
+              <span class="input-group-text"><i class="bi bi-patch-question"></i></span>
+              <select class="form-select-custom" id="regSecQuestion">
+                <option value="Nama kota kelahiran Anda?">Nama kota kelahiran Anda?</option>
+                <option value="Nama sekolah dasar pertama Anda?">Nama sekolah dasar pertama Anda?</option>
+                <option value="Nama hewan peliharaan pertama Anda?">Nama hewan peliharaan pertama Anda?</option>
+                <option value="Nama ibu kandung Anda?">Nama ibu kandung Anda?</option>
+              </select>
+            </div>
+            <input type="text" class="form-control-custom" id="regSecAnswer" placeholder="Jawaban pertanyaan keamanan (untuk pemulihan akun)">
+          </div>
+
+          <div class="d-flex gap-2">
+            <button type="button" class="btn-secondary-custom px-3 py-2" id="btnRegBack1">
+              <i class="bi bi-arrow-left"></i> Kembali
+            </button>
+            <button type="button" class="btn-primary-custom flex-grow-1 justify-content-center py-2" id="btnRegNext2">
+              Lanjut ke Verifikasi <i class="bi bi-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 3: Security Verification (Invite Code + Math CAPTCHA + OTP) -->
+        <div id="regStep3" class="d-none">
+          <div class="form-group mb-3">
+            <label class="form-label" for="regInviteCodeInput">Kode Otorisasi Perusahaan <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-building-lock"></i></span>
+              <input type="text" class="form-control-custom font-monospace text-uppercase" id="regInviteCodeInput" placeholder="Masukkan kode karyawan PT JRI">
+            </div>
+            <small class="text-muted" style="font-size: 0.7rem;">
+              <i class="bi bi-info-circle me-1 text-primary"></i>Kode otorisasi resmi karyawan: <strong class="text-primary">JIDOKA-2026</strong>
+            </small>
+          </div>
+
+          <div class="form-group mb-3">
+            <label class="form-label" for="regCaptchaInput">Verifikasi Keamanan (<span id="regCaptchaQuestion">-</span>) <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-robot"></i></span>
+              <input type="number" class="form-control-custom" id="regCaptchaInput" placeholder="Ketik hasil perhitungan">
+              <button type="button" class="btn-secondary-custom" id="btnRefreshCaptcha" style="border-radius: 0 var(--inner-radius) var(--inner-radius) 0; padding: 0 12px;" title="Ganti soal">
+                <i class="bi bi-arrow-clockwise"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-3 border mb-3" style="background: #F4FAFD; border-color: var(--lavender-border) !important;">
+            <div class="d-flex align-items-center justify-content-between mb-1">
+              <span class="fw-bold" style="font-size: 0.8rem;"><i class="bi bi-shield-fill-check text-primary me-1"></i>Verifikasi OTP Email</span>
+              <button type="button" class="btn btn-link p-0 text-decoration-none fw-semibold" id="btnResendRegOTP" style="font-size: 0.74rem; color: var(--primary-dark);">
+                Kirim Ulang OTP
+              </button>
+            </div>
+            <div class="text-muted" style="font-size: 0.72rem;" id="regOtpTargetText">Kode 6-digit dikirim ke email Anda.</div>
+            <div id="regOtpSimBanner" class="otp-sim-banner mt-2 d-none"></div>
+
+            <div class="otp-inputs-grid" id="regOtpGrid">
+              <input type="text" inputmode="numeric" maxlength="1" class="otp-digit-input" aria-label="Digit 1">
+              <input type="text" inputmode="numeric" maxlength="1" class="otp-digit-input" aria-label="Digit 2">
+              <input type="text" inputmode="numeric" maxlength="1" class="otp-digit-input" aria-label="Digit 3">
+              <input type="text" inputmode="numeric" maxlength="1" class="otp-digit-input" aria-label="Digit 4">
+              <input type="text" inputmode="numeric" maxlength="1" class="otp-digit-input" aria-label="Digit 5">
+              <input type="text" inputmode="numeric" maxlength="1" class="otp-digit-input" aria-label="Digit 6">
+            </div>
+            <div class="text-muted text-center" style="font-size: 0.7rem;" id="regOtpTimerText">Berlaku 02:00</div>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button type="button" class="btn-secondary-custom px-3 py-2" id="btnRegBack2">
+              <i class="bi bi-arrow-left"></i> Kembali
+            </button>
+            <button type="button" class="btn-primary-custom flex-grow-1 justify-content-center py-2" id="btnRegSubmit">
+              <i class="bi bi-check-circle"></i> Selesaikan Pendaftaran
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================================================================
+           PANEL 3: LUPA SANDI / AKUN (Opened ONLY from link below password)
+           ================================================================ -->
+      <div id="panelForgot" class="d-none">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <div class="fw-bold" style="font-size: 0.95rem;"><i class="bi bi-key-fill text-primary me-1"></i>Pemulihan Akun &amp; Sandi</div>
+          <button type="button" class="btn btn-link p-0 text-decoration-none fw-semibold" id="btnBackToLogin" style="font-size: 0.76rem; color: var(--primary-dark);">
+            <i class="bi bi-arrow-left"></i> Kembali ke Masuk
+          </button>
+        </div>
+
+        <div class="auth-stepper" id="forgotStepper">
+          <div class="auth-step-item active" data-step="1">
+            <span class="auth-step-dot">1</span>
+            <span>Cari Akun</span>
+          </div>
+          <div class="auth-step-item" data-step="2">
+            <span class="auth-step-dot">2</span>
+            <span>Kode OTP</span>
+          </div>
+          <div class="auth-step-item" data-step="3">
+            <span class="auth-step-dot">3</span>
+            <span>Sandi Baru</span>
+          </div>
+        </div>
+
+        <div id="forgotAlertBox" class="alert alert-danger py-2 px-3 d-none mb-3" style="font-size: 0.78rem; border-radius: 10px;"></div>
+
+        <!-- Step 1: Lookup Account -->
+        <div id="forgotStep1">
+          <div class="form-group mb-3">
+            <label class="form-label" for="forgotRoleSelect">Peran / Role Akun</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-shield-check"></i></span>
+              <select class="form-select-custom" id="forgotRoleSelect">
+                <option value="">-- Semua Peran (Deteksi Otomatis) --</option>
+                <option value="Staf Purchasing">Staf Purchasing</option>
+                <option value="Staf Gudang">Staf Gudang</option>
+                <option value="Manajer Pengadaan">Manajer Pengadaan</option>
+                <option value="Admin Sistem">Admin Sistem</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group mb-3">
+            <label class="form-label" for="forgotIdentifierInput">Username atau Email Terdaftar <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-search"></i></span>
+              <input type="text" class="form-control-custom" id="forgotIdentifierInput" placeholder="Contoh: dewi.purchasing atau email terdaftar">
+            </div>
+            <small class="text-muted" style="font-size: 0.7rem;">Kami akan mengirimkan kode OTP 6-digit untuk memverifikasi identitas Anda.</small>
+          </div>
+
+          <button type="button" class="btn-primary-custom w-100 justify-content-center py-2" id="btnForgotFind">
+            <i class="bi bi-send"></i> Cari Akun &amp; Kirim Kode OTP
+          </button>
+        </div>
+
+        <!-- Step 2: Confirm 6-Digit OTP -->
+        <div id="forgotStep2" class="d-none">
+          <div class="p-3 rounded-3 border mb-3" style="background: var(--lavender-subtle); border-color: var(--lavender-border) !important;">
+            <div class="d-flex align-items-center justify-content-between">
+              <div>
+                <div class="fw-bold text-dark" style="font-size: 0.84rem;" id="forgotFoundName">-</div>
+                <div class="text-muted" style="font-size: 0.73rem;">
+                  User: <strong id="forgotFoundUser">-</strong> &bull; <span id="forgotFoundRole">-</span>
+                </div>
+              </div>
+              <span class="badge-open" style="font-size: 0.66rem;">Akun Terdaftar</span>
+            </div>
+            <div class="text-muted mt-1" style="font-size: 0.72rem;">
+              Kode OTP dikirim ke: <strong id="forgotMaskedEmail">-</strong>
+            </div>
+          </div>
+
+          <div id="forgotOtpSimBanner" class="otp-sim-banner mb-2 d-none"></div>
+
+          <div class="form-group mb-2">
+            <div class="d-flex justify-content-between align-items-center">
+              <label class="form-label mb-0">Masukkan 6-Digit Kode OTP</label>
+              <button type="button" class="btn btn-link p-0 text-decoration-none fw-semibold" id="btnResendForgotOTP" style="font-size: 0.74rem; color: var(--primary-dark);">
+                Kirim Ulang OTP
+              </button>
+            </div>
+            <div class="otp-inputs-grid" id="forgotOtpGrid">
+              <input type="text" inputmode="numeric" maxlength="1" class="otp-digit-input" aria-label="Digit 1">
+              <input type="text" inputmode="numeric" maxlength="1" class="otp-digit-input" aria-label="Digit 2">
+              <input type="text" inputmode="numeric" maxlength="1" class="otp-digit-input" aria-label="Digit 3">
+              <input type="text" inputmode="numeric" maxlength="1" class="otp-digit-input" aria-label="Digit 4">
+              <input type="text" inputmode="numeric" maxlength="1" class="otp-digit-input" aria-label="Digit 5">
+              <input type="text" inputmode="numeric" maxlength="1" class="otp-digit-input" aria-label="Digit 6">
+            </div>
+            <div class="text-muted text-center" style="font-size: 0.72rem;" id="forgotOtpTimerText">Masa berlaku kode: 02:00</div>
+          </div>
+
+          <div id="forgotSecQuestionBox" class="form-group mb-3 d-none">
+            <label class="form-label" for="forgotSecAnswerInput" id="forgotSecQuestionLabel">Pertanyaan Keamanan</label>
+            <input type="text" class="form-control-custom" id="forgotSecAnswerInput" placeholder="Masukkan jawaban keamanan Anda">
+          </div>
+
+          <div class="d-flex gap-2 mt-3">
+            <button type="button" class="btn-secondary-custom px-3 py-2" id="btnForgotBack1">
+              <i class="bi bi-arrow-left"></i> Ganti Akun
+            </button>
+            <button type="button" class="btn-primary-custom flex-grow-1 justify-content-center py-2" id="btnVerifyForgotOTP">
+              <i class="bi bi-shield-check"></i> Verifikasi Kode OTP
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 3: Set New Password -->
+        <div id="forgotStep3" class="d-none">
+          <div class="p-2 px-3 rounded-3 mb-3" style="background: var(--success-bg); color: var(--success); font-size: 0.76rem; font-weight: 600;">
+            <i class="bi bi-check-circle-fill me-1"></i> Identitas terverifikasi via OTP! Silakan buat kata sandi baru.
+          </div>
+
+          <div class="form-group mb-3">
+            <label class="form-label" for="forgotNewPassInput">Kata Sandi Baru <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-lock"></i></span>
+              <input type="password" class="form-control-custom" id="forgotNewPassInput" placeholder="Minimal 8 karakter kombinasi" style="border-right: none;">
+              <button type="button" class="password-toggle-btn" id="btnToggleForgotPass" tabindex="-1">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+            <div class="pwd-strength-track">
+              <div class="pwd-strength-fill" id="forgotPwdStrengthFill"></div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center mb-1" style="font-size: 0.72rem;">
+              <span class="text-muted">Kekuatan sandi:</span>
+              <strong id="forgotPwdStrengthLabel" style="color: var(--text-muted);">Belum diisi</strong>
+            </div>
+            <div class="pwd-rules-grid" id="forgotPwdChecklist">
+              <div class="pwd-rule-item" data-rule="length"><i class="bi bi-circle"></i> Min. 8 karakter</div>
+              <div class="pwd-rule-item" data-rule="upper"><i class="bi bi-circle"></i> Huruf besar (A-Z)</div>
+              <div class="pwd-rule-item" data-rule="lower"><i class="bi bi-circle"></i> Huruf kecil (a-z)</div>
+              <div class="pwd-rule-item" data-rule="numberOrSymbol"><i class="bi bi-circle"></i> Angka / simbol</div>
+            </div>
+          </div>
+
+          <div class="form-group mb-3">
+            <label class="form-label" for="forgotConfirmPassInput">Konfirmasi Kata Sandi Baru <span class="text-danger">*</span></label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="bi bi-shield-lock"></i></span>
+              <input type="password" class="form-control-custom" id="forgotConfirmPassInput" placeholder="Ulangi kata sandi baru">
+            </div>
+          </div>
+
+          <button type="button" class="btn-primary-custom w-100 justify-content-center py-2" id="btnResetPasswordFinal">
+            <i class="bi bi-check2-circle"></i> Simpan Kata Sandi Baru
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- CDN Dependencies -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Foundation Scripts -->
+  <script src="assets/js/rules.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/app.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const REMEMBER_USER_KEY = 'suppliertrack_last_username';
+      const REMEMBER_ROLE_KEY = 'suppliertrack_last_role';
+      const urlParams = new URLSearchParams(window.location.search);
+      const isAddAccountMode = urlParams.get('add_account') === '1';
+
+      if (isAddAccountMode) {
+        document.getElementById('addAccountBanner').classList.remove('d-none');
+      }
+
+      // ================================================================
+      // 0. Helper Utilities
+      // ================================================================
+      const mainAuthTabsEl = document.getElementById('mainAuthTabs');
+      const modeTabs = document.querySelectorAll('.auth-mode-tab');
+      const panels = {
+        login: document.getElementById('panelLogin'),
+        register: document.getElementById('panelRegister'),
+        forgot: document.getElementById('panelForgot')
+      };
+
+      function switchAuthTab(mode) {
+        mainAuthTabsEl.classList.toggle('d-none', mode === 'forgot');
+        modeTabs.forEach(t => t.classList.toggle('active', t.getAttribute('data-auth-tab') === mode));
+        Object.keys(panels).forEach(k => panels[k].classList.toggle('d-none', k !== mode));
+      }
+
+      modeTabs.forEach(tab => {
+        tab.addEventListener('click', () => switchAuthTab(tab.getAttribute('data-auth-tab')));
+      });
+
+      document.getElementById('btnGoForgot').addEventListener('click', () => {
+        switchAuthTab('forgot');
+        const currentUname = document.getElementById('usernameInput').value.trim();
+        const currentRole = document.getElementById('loginRoleSelect').value;
+        if (currentUname) document.getElementById('forgotIdentifierInput').value = currentUname;
+        if (currentRole) document.getElementById('forgotRoleSelect').value = currentRole;
+      });
+
+      document.getElementById('btnBackToLogin').addEventListener('click', () => {
+        switchAuthTab('login');
+      });
+
+      function setStepperState(stepperId, activeStep) {
+        document.querySelectorAll(`#${stepperId} .auth-step-item`).forEach(el => {
+          const step = Number(el.getAttribute('data-step'));
+          el.classList.remove('active', 'done');
+          if (step < activeStep) el.classList.add('done');
+          else if (step === activeStep) el.classList.add('active');
+        });
+      }
+
+      function bindPasswordToggle(btnId, inputId) {
+        const btn = document.getElementById(btnId);
+        const inp = document.getElementById(inputId);
+        if (!btn || !inp) return;
+        btn.addEventListener('click', () => {
+          const icon = btn.querySelector('i');
+          if (inp.type === 'password') {
+            inp.type = 'text';
+            if (icon) icon.className = 'bi bi-eye-slash text-primary';
+          } else {
+            inp.type = 'password';
+            if (icon) icon.className = 'bi bi-eye text-muted';
+          }
+        });
+      }
+
+      function bindStrengthMeter(inputId, fillId, labelId, checklistId) {
+        const inp = document.getElementById(inputId);
+        const fill = document.getElementById(fillId);
+        const label = document.getElementById(labelId);
+        const checklist = document.getElementById(checklistId);
+        if (!inp) return;
+
+        inp.addEventListener('input', () => {
+          const res = SupplierAuth.validatePasswordStrength(inp.value);
+          fill.style.width = inp.value ? `${res.percent}%` : '0%';
+          fill.style.backgroundColor = res.color;
+          label.innerText = inp.value ? res.label : 'Belum diisi';
+          label.style.color = inp.value ? res.color : 'var(--text-muted)';
+
+          Object.keys(res.checks).forEach(rule => {
+            const item = checklist.querySelector(`[data-rule="${rule}"]`);
+            if (!item) return;
+            const icon = item.querySelector('i');
+            if (res.checks[rule]) {
+              item.classList.add('met');
+              if (icon) icon.className = 'bi bi-check-circle-fill';
+            } else {
+              item.classList.remove('met');
+              if (icon) icon.className = 'bi bi-circle';
+            }
+          });
+        });
+      }
+
+      function setupOTPGrid(gridId) {
+        const grid = document.getElementById(gridId);
+        const inputs = Array.from(grid.querySelectorAll('.otp-digit-input'));
+        inputs.forEach((inp, idx) => {
+          inp.addEventListener('input', (e) => {
+            const clean = e.target.value.replace(/\D/g, '');
+            e.target.value = clean.slice(-1);
+            e.target.classList.toggle('filled', e.target.value !== '');
+            if (e.target.value && idx < inputs.length - 1) inputs[idx + 1].focus();
+          });
+          inp.addEventListener('keydown', (e) => {
+            if (e.key === 'Backspace' && !inp.value && idx > 0) {
+              inputs[idx - 1].focus();
+              inputs[idx - 1].value = '';
+              inputs[idx - 1].classList.remove('filled');
+            }
+          });
+          inp.addEventListener('paste', (e) => {
+            e.preventDefault();
+            const pasted = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '').slice(0, 6);
+            if (!pasted) return;
+            pasted.split('').forEach((ch, i) => {
+              if (inputs[i]) { inputs[i].value = ch; inputs[i].classList.add('filled'); }
+            });
+            inputs[Math.min(pasted.length, inputs.length - 1)].focus();
+          });
+        });
+        return {
+          getValue: () => inputs.map(i => i.value).join(''),
+          clear: () => {
+            inputs.forEach(i => { i.value = ''; i.classList.remove('filled'); });
+            if (inputs[0]) inputs[0].focus();
+          }
+        };
+      }
+
+      function startOtpCountdown(timerElId, durationSec) {
+        const el = document.getElementById(timerElId);
+        let rem = durationSec;
+        if (el._interval) clearInterval(el._interval);
+        function tick() {
+          const m = String(Math.floor(rem / 60)).padStart(2, '0');
+          const s = String(rem % 60).padStart(2, '0');
+          el.innerText = rem > 0 ? `Masa berlaku kode: ${m}:${s}` : 'Kode OTP kedaluwarsa. Klik Kirim Ulang OTP.';
+          if (rem <= 0) clearInterval(el._interval);
+          rem--;
+        }
+        tick();
+        el._interval = setInterval(tick, 1000);
+      }
+
+      // ================================================================
+      // 1. REAL vs DEMO LOGIN SEPARATION
+      // ================================================================
+      const loginTypeBtns = document.querySelectorAll('.login-type-btn');
+      const subReal = document.getElementById('subPanelRealLogin');
+      const subDemo = document.getElementById('subPanelDemoLogin');
+
+      function switchLoginMode(mode) {
+        loginTypeBtns.forEach(b => {
+          const active = b.getAttribute('data-login-mode') === mode;
+          b.classList.toggle('active', active);
+          b.style.background = active ? '#FFFFFF' : 'transparent';
+          b.style.color = active ? 'var(--primary-dark)' : 'var(--text-muted)';
+          b.style.boxShadow = active ? 'var(--shadow-sm)' : 'none';
+        });
+        subReal.classList.toggle('d-none', mode !== 'real');
+        subDemo.classList.toggle('d-none', mode !== 'demo');
+      }
+
+      loginTypeBtns.forEach(b => {
+        b.addEventListener('click', () => switchLoginMode(b.getAttribute('data-login-mode')));
+      });
+
+      const roleSelect = document.getElementById('loginRoleSelect');
+      const usernameInput = document.getElementById('usernameInput');
+      const passwordInput = document.getElementById('passwordInput');
+      const rememberCheck = document.getElementById('rememberUserCheck');
+      const capsWarning = document.getElementById('capsLockWarning');
+
+      const savedUname = localStorage.getItem(REMEMBER_USER_KEY);
+      const savedRole = localStorage.getItem(REMEMBER_ROLE_KEY);
+      if (!isAddAccountMode && savedUname) usernameInput.value = savedUname;
+      if (!isAddAccountMode && savedRole) roleSelect.value = savedRole;
+
+      // Active Session Banner (show only when NOT adding an extra account)
+      const current = SupplierAuth.getCurrentUser();
+      if (current && !isAddAccountMode) {
+        document.getElementById('activeSessionBox').classList.remove('d-none');
+        document.getElementById('activeSessionName').innerText = current.nama_lengkap;
+        document.getElementById('activeSessionRole').innerText = `${current.nama_role} (${current.is_demo ? 'Mode Demo' : 'Akun Resmi'})`;
+        document.getElementById('activeSessionInitials').innerText = SupplierApp.getUserInitials(current.nama_lengkap);
+        document.getElementById('btnQuickLogout').addEventListener('click', () => {
+          SupplierAuth.logout(false);
+          document.getElementById('activeSessionBox').classList.add('d-none');
+          SupplierApp.showToast('Sesi aktif telah ditutup.', 'info');
+        });
+      }
+
+      bindPasswordToggle('btnTogglePassword', 'passwordInput');
+      passwordInput.addEventListener('keyup', (e) => {
+        if (e.getModifierState && e.getModifierState('CapsLock')) capsWarning.classList.remove('d-none');
+        else capsWarning.classList.add('d-none');
+      });
+
+      function showLockoutCountdown(seconds) {
+        const alertBox = document.getElementById('loginAlertBox');
+        const submitBtn = document.getElementById('btnLoginSubmit');
+        let rem = seconds;
+        submitBtn.disabled = true;
+        if (alertBox._lockTimer) clearInterval(alertBox._lockTimer);
+
+        function tick() {
+          if (rem <= 0) {
+            clearInterval(alertBox._lockTimer);
+            submitBtn.disabled = false;
+            alertBox.classList.add('d-none');
+            return;
+          }
+          alertBox.innerHTML = `<i class="bi bi-shield-exclamation me-1"></i>Keamanan: Terlalu banyak percobaan gagal. Tunggu <strong>${rem} detik</strong>.`;
+          alertBox.classList.remove('d-none');
+          rem--;
+        }
+        tick();
+        alertBox._lockTimer = setInterval(tick, 1000);
+      }
+
+      const initLock = SupplierAuth.getLoginLockState();
+      if (initLock.isLocked) showLockoutCountdown(initLock.remainingSeconds);
+
+      // Submit Real Account Login
+      document.getElementById('loginForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const alertBox = document.getElementById('loginAlertBox');
+        const roleErr = document.getElementById('loginRoleError');
+        const userErr = document.getElementById('usernameError');
+        const passErr = document.getElementById('passwordError');
+        const submitBtn = document.getElementById('btnLoginSubmit');
+
+        alertBox.classList.add('d-none');
+        [roleSelect, usernameInput, passwordInput].forEach(el => el.classList.remove('is-invalid'));
+        [roleErr, userErr, passErr].forEach(el => el.classList.add('d-none'));
+
+        const selectedRole = roleSelect.value.trim();
+        const username = usernameInput.value.trim();
+        const password = passwordInput.value.trim();
+
+        if (!selectedRole) {
+          roleSelect.classList.add('is-invalid');
+          roleErr.innerText = 'Silakan pilih peran / role terlebih dahulu.';
+          roleErr.classList.remove('d-none');
+          roleSelect.focus();
+          return;
+        }
+        if (!username) {
+          usernameInput.classList.add('is-invalid');
+          userErr.innerText = 'Username wajib diisi.';
+          userErr.classList.remove('d-none');
+          usernameInput.focus();
+          return;
+        }
+        if (!password) {
+          passwordInput.classList.add('is-invalid');
+          passErr.innerText = 'Password wajib diisi.';
+          passErr.classList.remove('d-none');
+          passwordInput.focus();
+          return;
+        }
+
+        const res = SupplierAuth.login(username, password, selectedRole, { mode: 'real' });
+        if (res.success) {
+          if (rememberCheck.checked) {
+            localStorage.setItem(REMEMBER_USER_KEY, username);
+            localStorage.setItem(REMEMBER_ROLE_KEY, selectedRole);
+          } else {
+            localStorage.removeItem(REMEMBER_USER_KEY);
+            localStorage.removeItem(REMEMBER_ROLE_KEY);
+          }
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> <span>Memverifikasi akses...</span>';
+          SupplierApp.showToast(`Selamat datang, ${res.user.nama_lengkap}!`, 'success');
+          setTimeout(() => { window.location.href = 'dashboard.html'; }, 350);
+        } else {
+          if (res.locked) {
+            showLockoutCountdown(res.remainingSeconds);
+          } else if (res.isDemoMismatch) {
+            alertBox.innerHTML = `<i class="bi bi-exclamation-circle-fill me-1"></i>${SupplierApp.escapeHtml(res.message)} <button type="button" class="btn btn-link p-0 ms-1 fw-bold" id="btnJumpDemoMode" style="font-size:0.78rem;">Buka Mode Demo &rarr;</button>`;
+            alertBox.classList.remove('d-none');
+            document.getElementById('btnJumpDemoMode').addEventListener('click', () => switchLoginMode('demo'));
+          } else {
+            alertBox.innerHTML = `<i class="bi bi-exclamation-circle-fill me-1"></i>${SupplierApp.escapeHtml(res.message)}`;
+            alertBox.classList.remove('d-none');
+          }
+        }
+      });
+
+      // Demo Mode Handlers
+      const demoButtons = document.querySelectorAll('.demo-pill-btn');
+      const autoLoginDemoCheck = document.getElementById('autoLoginDemoCheck');
+      let selectedDemoUser = 'purchasing';
+      let selectedDemoRole = 'Staf Purchasing';
+
+      function runDemoLogin(uname, roleName) {
+        const res = SupplierAuth.login(uname, 'demo123', roleName, { mode: 'demo' });
+        if (res.success) {
+          SupplierApp.showToast(`Masuk Mode Demo: ${res.user.nama_role}`, 'success');
+          setTimeout(() => { window.location.href = 'dashboard.html'; }, 300);
+        } else {
+          SupplierApp.showToast(res.message || 'Gagal masuk mode demo.', 'danger');
+        }
+      }
+
+      demoButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedDemoUser = btn.getAttribute('data-user');
+          selectedDemoRole = btn.getAttribute('data-role');
+          demoButtons.forEach(b => b.classList.toggle('active', b === btn));
+          document.getElementById('demoSelectedBtnLabel').innerText = selectedDemoRole;
+          document.getElementById('demoRolePreviewText').innerText = `${selectedDemoRole}: ${SupplierAuth.ROLE_DESCRIPTIONS[selectedDemoRole] || ''}`;
+          if (autoLoginDemoCheck.checked) {
+            runDemoLogin(selectedDemoUser, selectedDemoRole);
+          }
+        });
+      });
+
+      document.getElementById('btnDemoLoginGo').addEventListener('click', () => {
+        runDemoLogin(selectedDemoUser, selectedDemoRole);
+      });
+
+      // ================================================================
+      // 2. DAFTAR AKUN PANEL (3-Step Security Registration + OTP)
+      // ================================================================
+      const regAlert = document.getElementById('regAlertBox');
+      const regOtpGrid = setupOTPGrid('regOtpGrid');
+      bindPasswordToggle('btnToggleRegPass', 'regPassInput');
+      bindStrengthMeter('regPassInput', 'regPwdStrengthFill', 'regPwdStrengthLabel', 'regPwdChecklist');
+
+      let captchaAnswer = 0;
+      function generateMathCaptcha() {
+        const a = Math.floor(2 + Math.random() * 9);
+        const b = Math.floor(1 + Math.random() * 9);
+        captchaAnswer = a + b;
+        document.getElementById('regCaptchaQuestion').innerText = `${a} + ${b} = ?`;
+        document.getElementById('regCaptchaInput').value = '';
+      }
+      generateMathCaptcha();
+      document.getElementById('btnRefreshCaptcha').addEventListener('click', generateMathCaptcha);
+
+      const regUserInp = document.getElementById('regUsernameInput');
+      const regUserFb = document.getElementById('regUsernameFeedback');
+      regUserInp.addEventListener('input', () => {
+        const val = regUserInp.value.trim().toLowerCase();
+        if (!val) { regUserFb.innerText = ''; return; }
+        if (!/^[a-z0-9._-]{4,24}$/.test(val)) {
+          regUserFb.innerHTML = '<span class="text-danger">Gunakan 4-24 karakter huruf kecil, angka, titik, atau underscore.</span>';
+          return;
+        }
+        const exists = (SupplierDB.getAll('users') || []).some(u => String(u.username).toLowerCase() === val);
+        regUserFb.innerHTML = exists
+          ? '<span class="text-danger"><i class="bi bi-x-circle me-1"></i>Username sudah dipakai.</span>'
+          : '<span class="text-success"><i class="bi bi-check-circle me-1"></i>Username tersedia!</span>';
+      });
+
+      const regPassInp = document.getElementById('regPassInput');
+      const regPassConfInp = document.getElementById('regPassConfirmInput');
+      const regConfirmFb = document.getElementById('regConfirmFeedback');
+      function checkRegMatch() {
+        if (!regPassConfInp.value) { regConfirmFb.innerText = ''; return; }
+        regConfirmFb.innerHTML = regPassInp.value === regPassConfInp.value
+          ? '<span class="text-success"><i class="bi bi-check-circle me-1"></i>Kata sandi cocok.</span>'
+          : '<span class="text-danger"><i class="bi bi-x-circle me-1"></i>Kata sandi belum cocok.</span>';
+      }
+      regPassInp.addEventListener('input', checkRegMatch);
+      regPassConfInp.addEventListener('input', checkRegMatch);
+
+      function showRegStep(stepNum) {
+        regAlert.classList.add('d-none');
+        setStepperState('regStepper', stepNum);
+        document.getElementById('regStep1').classList.toggle('d-none', stepNum !== 1);
+        document.getElementById('regStep2').classList.toggle('d-none', stepNum !== 2);
+        document.getElementById('regStep3').classList.toggle('d-none', stepNum !== 3);
+      }
+      function showRegError(msg) {
+        regAlert.innerHTML = `<i class="bi bi-exclamation-triangle-fill me-1"></i>${SupplierApp.escapeHtml(msg)}`;
+        regAlert.classList.remove('d-none');
+      }
+      function sendRegisterOTP() {
+        const email = document.getElementById('regEmailInput').value.trim().toLowerCase();
+        const otpRes = SupplierAuth.generateOTP('register', email);
+        document.getElementById('regOtpTargetText').innerHTML = `Kode OTP 6-digit dikirim ke <strong>${SupplierApp.escapeHtml(email)}</strong>`;
+        const simBanner = document.getElementById('regOtpSimBanner');
+        simBanner.innerHTML = `<i class="bi bi-envelope-check-fill me-1"></i><strong>Simulasi Inbox OTP:</strong> Kode aktivasi Anda adalah <span class="fw-bold font-monospace fs-6 text-dark">${otpRes.code}</span>`;
+        simBanner.classList.remove('d-none');
+        regOtpGrid.clear();
+        startOtpCountdown('regOtpTimerText', otpRes.expiresInSeconds);
+      }
+
+      document.getElementById('btnRegNext1').addEventListener('click', () => {
+        const roleId = document.getElementById('regRoleSelect').value;
+        const nama = document.getElementById('regNamaInput').value.trim();
+        const email = document.getElementById('regEmailInput').value.trim().toLowerCase();
+        const phone = document.getElementById('regPhoneInput').value.trim();
+        const uname = regUserInp.value.trim().toLowerCase();
+        if (!roleId || !nama || !email || !phone || !uname) { showRegError('Lengkapi seluruh kolom identitas dan pilih peran.'); return; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showRegError('Format alamat email tidak valid.'); return; }
+        if (!/^[a-z0-9._-]{4,24}$/.test(uname)) { showRegError('Username harus 4-24 karakter huruf kecil/angka tanpa spasi.'); return; }
+        const users = SupplierDB.getAll('users') || [];
+        if (users.some(u => String(u.username).toLowerCase() === uname)) { showRegError('Username sudah terdaftar.'); return; }
+        if (users.some(u => u.email && String(u.email).toLowerCase() === email)) { showRegError('Email sudah digunakan akun lain.'); return; }
+        showRegStep(2);
+      });
+      document.getElementById('btnRegBack1').addEventListener('click', () => showRegStep(1));
+      document.getElementById('btnRegNext2').addEventListener('click', () => {
+        const strength = SupplierAuth.validatePasswordStrength(regPassInp.value);
+        if (!strength.isValid) { showRegError('Kata sandi harus min 8 karakter dengan huruf besar, kecil, dan angka/simbol.'); return; }
+        if (regPassInp.value !== regPassConfInp.value) { showRegError('Konfirmasi kata sandi tidak sama.'); return; }
+        if (document.getElementById('regSecAnswer').value.trim().length < 2) { showRegError('Isi jawaban pertanyaan keamanan.'); return; }
+        showRegStep(3);
+        sendRegisterOTP();
+      });
+      document.getElementById('btnRegBack2').addEventListener('click', () => showRegStep(2));
+      document.getElementById('btnResendRegOTP').addEventListener('click', () => {
+        sendRegisterOTP();
+        SupplierApp.showToast('Kode OTP aktivasi baru telah dikirim.', 'info');
+      });
+      document.getElementById('btnRegSubmit').addEventListener('click', () => {
+        const inviteCode = document.getElementById('regInviteCodeInput').value.trim();
+        const captchaVal = Number(document.getElementById('regCaptchaInput').value);
+        const otpVal = regOtpGrid.getValue();
+        const email = document.getElementById('regEmailInput').value.trim().toLowerCase();
+        if (!inviteCode) { showRegError('Masukkan Kode Otorisasi Perusahaan (JIDOKA-2026).'); return; }
+        if (captchaVal !== captchaAnswer) { showRegError('Jawaban CAPTCHA belum tepat.'); generateMathCaptcha(); return; }
+        if (otpVal.length !== 6) { showRegError('Masukkan 6-digit kode OTP.'); return; }
+        const otpCheck = SupplierAuth.verifyOTP('register', email, otpVal);
+        if (!otpCheck.success) { showRegError(otpCheck.message); return; }
+
+        const roleId = Number(document.getElementById('regRoleSelect').value);
+        const roleNameMap = { 1: 'Admin Sistem', 2: 'Staf Purchasing', 3: 'Staf Gudang', 4: 'Manajer Pengadaan' };
+        const regRes = SupplierAuth.registerAccount({
+          role_id: roleId,
+          nama_lengkap: document.getElementById('regNamaInput').value.trim(),
+          email,
+          no_hp: document.getElementById('regPhoneInput').value.trim(),
+          username: regUserInp.value.trim().toLowerCase(),
+          password: regPassInp.value,
+          security_question: document.getElementById('regSecQuestion').value,
+          security_answer: document.getElementById('regSecAnswer').value.trim(),
+          invite_code: inviteCode
+        });
+        if (!regRes.success) { showRegError(regRes.message); return; }
+
+        SupplierApp.showToast('Akun resmi berhasil dibuat! Silakan masuk.', 'success', 4500);
+        switchLoginMode('real');
+        roleSelect.value = roleNameMap[roleId] || '';
+        usernameInput.value = regRes.user.username;
+        passwordInput.value = '';
+        showRegStep(1);
+        switchAuthTab('login');
+        passwordInput.focus();
+      });
+
+      // ================================================================
+      // 3. LUPA SANDI / AKUN PANEL
+      // ================================================================
+      const forgotAlert = document.getElementById('forgotAlertBox');
+      const forgotOtpGrid = setupOTPGrid('forgotOtpGrid');
+      bindPasswordToggle('btnToggleForgotPass', 'forgotNewPassInput');
+      bindStrengthMeter('forgotNewPassInput', 'forgotPwdStrengthFill', 'forgotPwdStrengthLabel', 'forgotPwdChecklist');
+      let recoveryAccount = null;
+
+      function showForgotStep(stepNum) {
+        forgotAlert.classList.add('d-none');
+        setStepperState('forgotStepper', stepNum);
+        document.getElementById('forgotStep1').classList.toggle('d-none', stepNum !== 1);
+        document.getElementById('forgotStep2').classList.toggle('d-none', stepNum !== 2);
+        document.getElementById('forgotStep3').classList.toggle('d-none', stepNum !== 3);
+      }
+      function showForgotError(msg) {
+        forgotAlert.innerHTML = `<i class="bi bi-exclamation-triangle-fill me-1"></i>${SupplierApp.escapeHtml(msg)}`;
+        forgotAlert.classList.remove('d-none');
+      }
+      function sendForgotOTP() {
+        if (!recoveryAccount) return;
+        const otpRes = SupplierAuth.generateOTP('recovery', recoveryAccount.username);
+        const simBanner = document.getElementById('forgotOtpSimBanner');
+        simBanner.innerHTML = `<i class="bi bi-shield-lock-fill me-1"></i><strong>Simulasi Kode OTP Masuk:</strong> Kode verifikasi Anda adalah <span class="fw-bold font-monospace fs-6 text-dark">${otpRes.code}</span>`;
+        simBanner.classList.remove('d-none');
+        forgotOtpGrid.clear();
+        startOtpCountdown('forgotOtpTimerText', otpRes.expiresInSeconds);
+      }
+
+      document.getElementById('btnForgotFind').addEventListener('click', () => {
+        const res = SupplierAuth.findAccountForRecovery(
+          document.getElementById('forgotIdentifierInput').value.trim(),
+          document.getElementById('forgotRoleSelect').value
+        );
+        if (!res.success) { showForgotError(res.message); return; }
+        recoveryAccount = res.account;
+        document.getElementById('forgotFoundName').innerText = recoveryAccount.nama_lengkap;
+        document.getElementById('forgotFoundUser').innerText = recoveryAccount.username;
+        document.getElementById('forgotFoundRole').innerText = recoveryAccount.nama_role;
+        document.getElementById('forgotMaskedEmail').innerText = recoveryAccount.masked_email;
+        const secBox = document.getElementById('forgotSecQuestionBox');
+        if (recoveryAccount.security_question) {
+          secBox.classList.remove('d-none');
+          document.getElementById('forgotSecQuestionLabel').innerText = `Pertanyaan Keamanan: ${recoveryAccount.security_question}`;
+          document.getElementById('forgotSecAnswerInput').value = '';
+        } else {
+          secBox.classList.add('d-none');
+        }
+        showForgotStep(2);
+        sendForgotOTP();
+      });
+
+      document.getElementById('btnForgotBack1').addEventListener('click', () => { recoveryAccount = null; showForgotStep(1); });
+      document.getElementById('btnResendForgotOTP').addEventListener('click', () => { sendForgotOTP(); SupplierApp.showToast('Kode OTP baru telah dikirim.', 'info'); });
+
+      document.getElementById('btnVerifyForgotOTP').addEventListener('click', () => {
+        if (!recoveryAccount) return;
+        const otpVal = forgotOtpGrid.getValue();
+        if (otpVal.length !== 6) { showForgotError('Masukkan lengkap 6-digit kode OTP.'); return; }
+        if (recoveryAccount.security_question) {
+          const fullUser = SupplierDB.getById('users', recoveryAccount.user_id);
+          const ans = document.getElementById('forgotSecAnswerInput').value.trim().toLowerCase();
+          if (!ans || ans !== String(fullUser.security_answer || '').toLowerCase()) {
+            showForgotError('Jawaban pertanyaan keamanan tidak sesuai.');
+            return;
+          }
+        }
+        const verifyRes = SupplierAuth.verifyOTP('recovery', recoveryAccount.username, otpVal);
+        if (!verifyRes.success) { showForgotError(verifyRes.message); return; }
+        showForgotStep(3);
+      });
+
+      document.getElementById('btnResetPasswordFinal').addEventListener('click', () => {
+        if (!recoveryAccount) return;
+        const newPass = document.getElementById('forgotNewPassInput').value;
+        if (newPass !== document.getElementById('forgotConfirmPassInput').value) {
+          showForgotError('Konfirmasi kata sandi baru tidak cocok.');
+          return;
+        }
+        const resetRes = SupplierAuth.resetPasswordWithOTP(recoveryAccount.user_id, newPass);
+        if (!resetRes.success) { showForgotError(resetRes.message); return; }
+
+        SupplierApp.showToast(`Kata sandi untuk "${recoveryAccount.username}" berhasil diperbarui!`, 'success', 4000);
+        switchLoginMode('real');
+        roleSelect.value = recoveryAccount.nama_role;
+        usernameInput.value = recoveryAccount.username;
+        passwordInput.value = '';
+        recoveryAccount = null;
+        showForgotStep(1);
+        switchAuthTab('login');
+        passwordInput.focus();
+      });
+    });
+  </script>
+</body>
+</html>

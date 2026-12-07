@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Purchase Order List - SupplierTrack | PT Jidoka Result Indonesia</title>
+
+  <!-- Google Fonts: Merriweather & Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,300&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap 5 CSS (CDN) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Bootstrap Icons (CDN) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+  <!-- Custom SupplierTrack Design System -->
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+  <!-- Decorative Blobs -->
+  <div class="canvas-blob blob-1"></div>
+  <div class="canvas-blob blob-2"></div>
+  <div class="canvas-blob blob-3"></div>
+
+  <!-- Main Floating App Card -->
+  <div class="app-wrapper">
+    <div class="app-card">
+      
+      <!-- Injected Left Sidebar -->
+      <aside id="app-sidebar" class="app-sidebar"></aside>
+
+      <!-- Main Application Container -->
+      <main class="app-main">
+        <!-- Injected Top Bar -->
+        <header id="app-topbar" class="app-topbar"></header>
+
+        <!-- Dynamic Content Body -->
+        <section class="app-content" id="app-content">
+
+          <!-- Breadcrumb & Page Header -->
+          <div class="d-flex align-items-center justify-content-between mb-2 flex-wrap gap-3">
+            <div>
+              <div class="text-uppercase fw-bold text-muted" style="font-size: 0.72rem; letter-spacing: 0.8px;">
+                Manajemen Pengadaan &bull; Purchase Order
+              </div>
+              <h2 class="section-title mb-1">Daftar Purchase Order</h2>
+              <p class="section-subtitle mb-0">Kelola pesanan pembelian, pantau realisasi kuantitas, nilai kontrak, dan kesesuaian harga pemasok.</p>
+            </div>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <button type="button" class="btn-secondary-custom py-2 px-3" id="btnEksporPOExcel" style="font-size: 0.82rem;">
+                <i class="bi bi-file-earmark-excel-fill text-success"></i> Ekspor Excel
+              </button>
+              <a href="buat-po.html" class="btn-primary-custom" id="btnBuatPOBaru">
+                <i class="bi bi-plus-lg"></i> Buat PO Baru
+              </a>
+            </div>
+          </div>
+
+          <!-- 4 Stat Summary Cards -->
+          <div class="stats-grid">
+            <div class="stat-card stat-card-yellow" role="button" data-quick-filter="all">
+              <div class="stat-card-body">
+                <div class="stat-card-value" id="metricTotalPO">0</div>
+                <div class="stat-card-label">Total PO Tercatat</div>
+              </div>
+              <div class="stat-card-icon-pill"><i class="bi bi-file-earmark-text"></i></div>
+            </div>
+
+            <div class="stat-card stat-card-purple" role="button" data-quick-filter="menunggu">
+              <div class="stat-card-body">
+                <div class="stat-card-value" id="metricNilaiTotal" style="font-size: 1.35rem;">Rp 0</div>
+                <div class="stat-card-label">Total Nilai Kontrak PO</div>
+              </div>
+              <div class="stat-card-icon-pill"><i class="bi bi-cash-stack"></i></div>
+            </div>
+
+            <div class="stat-card stat-card-pink" role="button" data-quick-filter="proses">
+              <div class="stat-card-body">
+                <div class="stat-card-value" id="metricDalamProses">0</div>
+                <div class="stat-card-label">Dalam Penerimaan</div>
+              </div>
+              <div class="stat-card-icon-pill"><i class="bi bi-truck-flatbed"></i></div>
+            </div>
+
+            <div class="stat-card stat-card-lavender" role="button" data-quick-filter="closed">
+              <div class="stat-card-body">
+                <div class="stat-card-value" id="metricKepatuhan">0%</div>
+                <div class="stat-card-label">Rata-rata Kesesuaian</div>
+              </div>
+              <div class="stat-card-icon-pill"><i class="bi bi-pie-chart-fill"></i></div>
+            </div>
+          </div>
+
+          <!-- Filter Pills, Supplier Filter, Sort & Search Container -->
+          <div class="card p-3 border-0 rounded-4 shadow-sm" style="background: #FFFFFF; border: 1px solid var(--border-light) !important;">
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+              <div class="d-flex align-items-center gap-2 flex-wrap" id="statusPillsGroup">
+                <button type="button" class="filter-chip active filter-pill" data-filter="all">
+                  Semua (<span id="pillCountAll">0</span>)
+                </button>
+                <button type="button" class="filter-chip filter-pill" data-filter="menunggu">
+                  Menunggu Penerimaan (<span id="pillCountMenunggu">0</span>)
+                </button>
+                <button type="button" class="filter-chip filter-pill" data-filter="proses">
+                  Dalam Penerimaan (<span id="pillCountProses">0</span>)
+                </button>
+                <button type="button" class="filter-chip filter-pill" data-filter="closed">
+                  Ditutup / Selesai (<span id="pillCountClosed">0</span>)
+                </button>
+              </div>
+              <span class="text-muted small" id="poResultCounter">Menampilkan 0 PO</span>
+            </div>
+
+            <div class="row g-2 align-items-center">
+              <div class="col-md-5">
+                <div class="input-group">
+                  <span class="input-group-text bg-light border-0">
+                    <i class="bi bi-search text-muted"></i>
+                  </span>
+                  <input type="text" class="form-control-custom bg-light border-0" id="searchPOInput" placeholder="Cari No PO, barang, atau pemasok...">
+                </div>
+              </div>
+              <div class="col-md-4">
+                <select class="form-select-custom bg-light border-0" id="filterSupplierPO">
+                  <option value="">Semua Pemasok</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <select class="form-select-custom bg-light border-0" id="sortPOSelect">
+                  <option value="newest">Urut: Tanggal Terbaru</option>
+                  <option value="oldest">Urut: Tanggal Terlama</option>
+                  <option value="pct-asc">Persentase Terendah</option>
+                  <option value="pct-desc">Persentase Tertinggi</option>
+                  <option value="val-desc">Nilai PO Tertinggi</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Table Container -->
+          <div class="custom-table-container">
+            <div class="table-responsive">
+              <table class="table-custom" id="poTable">
+                <thead>
+                  <tr>
+                    <th>NO. PO</th>
+                    <th>PEMASOK</th>
+                    <th>TANGGAL</th>
+                    <th>RINCIAN BARANG</th>
+                    <th style="text-align: right;">NILAI PO</th>
+                    <th style="text-align: center; min-width: 115px;">REALISASI QTY</th>
+                    <th style="text-align: center;">STATUS QTY</th>
+                    <th style="text-align: center;">STATUS HARGA</th>
+                    <th style="text-align: center; width: 145px;">AKSI</th>
+                  </tr>
+                </thead>
+                <tbody id="poTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Empty State Box -->
+          <div id="poEmptyState" class="empty-state-box d-none">
+            <div class="empty-state-icon"><i class="bi bi-file-earmark-x"></i></div>
+            <div class="empty-state-title">Data Purchase Order Tidak Ditemukan</div>
+            <div class="empty-state-desc">Tidak ada data Purchase Order yang cocok dengan filter atau pencarian Anda.</div>
+          </div>
+
+        </section>
+      </main>
+
+    </div>
+  </div>
+
+  <!-- Bootstrap 5 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <!-- Core Scripts -->
+  <script src="assets/js/rules.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/app.js"></script>
+
+  <!-- Page Logic -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const isAuthorized = SupplierAuth.requireAuth(['Admin Sistem', 'Staf Purchasing', 'Staf Gudang', 'Manajer Pengadaan']);
+      if (!isAuthorized) return;
+
+      const currentUser = SupplierAuth.getCurrentUser();
+      const isPurchasing = currentUser && (currentUser.nama_role === 'Staf Purchasing' || currentUser.nama_role === 'Admin Sistem');
+      const isGudang = currentUser && (currentUser.nama_role === 'Staf Gudang' || currentUser.nama_role === 'Admin Sistem');
+
+      SupplierApp.initShell({
+        pageTitle: 'Purchase Order',
+        activeNavId: 'purchase-order',
+        allowedRoles: ['Admin Sistem', 'Staf Purchasing', 'Staf Gudang', 'Manajer Pengadaan']
+      });
+
+      if (!isPurchasing) {
+        const btnBuat = document.getElementById('btnBuatPOBaru');
+        if (btnBuat) btnBuat.classList.add('d-none');
+      }
+
+      const tbody = document.getElementById('poTableBody');
+      const emptyState = document.getElementById('poEmptyState');
+      const searchInput = document.getElementById('searchPOInput');
+      const filterSupplier = document.getElementById('filterSupplierPO');
+      const sortSelect = document.getElementById('sortPOSelect');
+      const pillButtons = document.querySelectorAll('.filter-pill');
+
+      (SupplierDB.getAll('supplier') || []).forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s.supplier_id;
+        opt.textContent = s.nama_supplier;
+        filterSupplier.appendChild(opt);
+      });
+
+      const urlSearch = new URLSearchParams(window.location.search).get('search');
+      if (urlSearch) searchInput.value = urlSearch;
+
+      let currentFilter = 'all';
+
+      function setFilter(filterVal) {
+        currentFilter = filterVal;
+        pillButtons.forEach(b => b.classList.toggle('active', b.getAttribute('data-filter') === filterVal));
+        renderPO();
+      }
+
+      function renderPO() {
+        const query = searchInput.value.trim().toLowerCase();
+        const supFilterVal = filterSupplier.value ? Number(filterSupplier.value) : null;
+        const sortBy = sortSelect.value;
+
+        let allPOs = SupplierDB.getAll('purchase_order') || [];
+        if (allPOs.length === 0) {
+          SupplierDB.resetSeed();
+          allPOs = SupplierDB.getAll('purchase_order') || [];
+        }
+
+        const allSuppliers = SupplierDB.getAll('supplier') || [];
+        const allItems = SupplierDB.getAll('item') || [];
+        const allPODetails = SupplierDB.getAll('po_detail') || [];
+        const allReceiptDetails = SupplierDB.getAll('receipt_detail') || [];
+
+        const list = allPOs.map(po => {
+          const supplier = allSuppliers.find(s => s.supplier_id === po.supplier_id) || { nama_supplier: 'Pemasok #' + po.supplier_id };
+          const lines = allPODetails.filter(d => d.po_id === po.po_id);
+
+          let totalOrdered = 0;
+          let totalReceived = 0;
+          let totalNilaiPO = 0;
+          let totalNilaiAktual = 0;
+          let totalNilaiPOForReceivedQty = 0;
+          let itemNames = [];
+
+          lines.forEach(line => {
+            const qtyOrd = Number(line.qty_dipesan) || 0;
+            const hargaPO = Number(line.harga_satuan) || 0;
+            const lineRec = SupplierRules.calculateCumulativeQty(line.po_detail_id, allReceiptDetails);
+            const pInfo = SupplierRules.calculateWeightedAvgPrice(line.po_detail_id, allReceiptDetails, hargaPO);
+
+            totalOrdered += qtyOrd;
+            totalReceived += lineRec;
+            totalNilaiPO += qtyOrd * hargaPO;
+            totalNilaiAktual += pInfo.totalReceivedValue;
+            totalNilaiPOForReceivedQty += lineRec * hargaPO;
+
+            const it = allItems.find(i => i.item_id === line.item_id);
+            if (it) itemNames.push(it.nama_barang);
+          });
+
+          const percentage = totalOrdered > 0 ? Math.round(((totalReceived / totalOrdered) * 100 + Number.EPSILON) * 100) / 100 : 0;
+          const statusKesesuaian = totalReceived > 0
+            ? SupplierRules.determineStatus(totalReceived, totalOrdered, po.status_po === 'Closed')
+            : 'Menunggu Penerimaan';
+
+          let statusHarga = 'Belum Dinilai';
+          if (totalReceived > 0) {
+            statusHarga = SupplierRules.determinePriceConformityStatus(totalNilaiAktual, totalNilaiPOForReceivedQty);
+          }
+
+          return {
+            ...po,
+            supplier_name: supplier.nama_supplier,
+            item_summary: itemNames.length > 0 ? itemNames.join(', ') : 'Material Pesanan',
+            line_count: lines.length,
+            total_ordered: totalOrdered,
+            total_received: totalReceived,
+            total_nilai_po: totalNilaiPO,
+            total_nilai_aktual: totalNilaiAktual,
+            percentage,
+            status_kesesuaian: statusKesesuaian,
+            status_harga: statusHarga
+          };
+        });
+
+        const totalCount = list.length;
+        const menungguCount = list.filter(p => p.total_received === 0 && p.status_po === 'Open').length;
+        const prosesCount = list.filter(p => p.total_received > 0 && p.status_po === 'Open').length;
+        const closedCount = list.filter(p => p.status_po === 'Closed').length;
+        const grandNilaiPO = list.reduce((s, p) => s + p.total_nilai_po, 0);
+
+        document.getElementById('metricTotalPO').innerText = totalCount;
+        document.getElementById('metricNilaiTotal').innerText = SupplierRules.formatRupiah(grandNilaiPO);
+        document.getElementById('metricDalamProses').innerText = prosesCount;
+
+        const evaluatedList = list.filter(p => p.total_received > 0);
+        const avgCompliance = evaluatedList.length > 0
+          ? Math.round((evaluatedList.reduce((acc, p) => acc + p.percentage, 0) / evaluatedList.length) * 10) / 10
+          : 0;
+        document.getElementById('metricKepatuhan').innerText = avgCompliance + '%';
+
+        document.getElementById('pillCountAll').innerText = totalCount;
+        document.getElementById('pillCountMenunggu').innerText = menungguCount;
+        document.getElementById('pillCountProses').innerText = prosesCount;
+        document.getElementById('pillCountClosed').innerText = closedCount;
+
+        let filtered = list.filter(p => {
+          if (currentFilter === 'menunggu' && !(p.total_received === 0 && p.status_po === 'Open')) return false;
+          if (currentFilter === 'proses' && !(p.total_received > 0 && p.status_po === 'Open')) return false;
+          if (currentFilter === 'closed' && p.status_po !== 'Closed') return false;
+          if (supFilterVal && p.supplier_id !== supFilterVal) return false;
+          if (query) {
+            const matchNo = p.no_po && p.no_po.toLowerCase().includes(query);
+            const matchSup = p.supplier_name && p.supplier_name.toLowerCase().includes(query);
+            const matchItem = p.item_summary && p.item_summary.toLowerCase().includes(query);
+            if (!matchNo && !matchSup && !matchItem) return false;
+          }
+          return true;
+        });
+
+        if (sortBy === 'newest') filtered.sort((a, b) => (b.tanggal_po || '').localeCompare(a.tanggal_po || '') || b.po_id - a.po_id);
+        else if (sortBy === 'oldest') filtered.sort((a, b) => (a.tanggal_po || '').localeCompare(b.tanggal_po || '') || a.po_id - b.po_id);
+        else if (sortBy === 'pct-asc') filtered.sort((a, b) => a.percentage - b.percentage);
+        else if (sortBy === 'pct-desc') filtered.sort((a, b) => b.percentage - a.percentage);
+        else if (sortBy === 'val-desc') filtered.sort((a, b) => b.total_nilai_po - a.total_nilai_po);
+
+        document.getElementById('poResultCounter').innerText = `Menampilkan ${filtered.length} dari ${totalCount} PO`;
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = '';
+          emptyState.classList.remove('d-none');
+          return;
+        }
+
+        emptyState.classList.add('d-none');
+        tbody.innerHTML = filtered.map(p => {
+          const badgeQty = SupplierApp.getStatusBadgeHtml(p.status_kesesuaian);
+          const badgeHarga = SupplierApp.getPriceBadgeHtml(p.status_harga);
+          const pctColor = p.total_received === 0 ? 'text-muted' : (p.percentage < 100 ? 'text-danger' : (p.percentage > 100 ? 'text-warning' : 'text-success'));
+
+          return `
+            <tr>
+              <td>
+                <a href="detail-evaluasi.html?po_id=${p.po_id}" class="fw-bold text-primary font-monospace text-decoration-none">
+                  ${SupplierApp.escapeHtml(p.no_po)}
+                </a>
+                <div class="mt-1">
+                  <span class="${p.status_po === 'Open' ? 'badge-open' : 'badge-closed'}" style="font-size:0.65rem;">
+                    ${p.status_po === 'Open' ? '&bull; Terbuka' : '&#10003; Ditutup'}
+                  </span>
+                </div>
+              </td>
+              <td>
+                <div class="fw-bold text-dark">${SupplierApp.escapeHtml(p.supplier_name)}</div>
+                <div class="text-muted small text-truncate" style="max-width: 190px;" title="${SupplierApp.escapeHtml(p.keterangan || '-')}">${SupplierApp.escapeHtml(p.keterangan || '-')}</div>
+              </td>
+              <td class="text-nowrap small text-muted">
+                <i class="bi bi-calendar3 me-1"></i>${SupplierApp.formatShortIndoDate(p.tanggal_po)}
+              </td>
+              <td>
+                <span class="badge bg-light text-dark border fw-normal text-truncate d-inline-block" style="font-size: 0.74rem; max-width: 195px;" title="${SupplierApp.escapeHtml(p.item_summary)}">
+                  <i class="bi bi-box me-1"></i>${SupplierApp.escapeHtml(p.item_summary)}
+                </span>
+                ${p.line_count > 1 ? `<div class="text-muted" style="font-size: 0.68rem;">${p.line_count} baris material</div>` : ''}
+              </td>
+              <td class="text-end text-nowrap">
+                <div class="fw-bold text-dark">${SupplierRules.formatRupiah(p.total_nilai_po)}</div>
+                <div class="text-muted" style="font-size: 0.68rem;">${p.total_received.toLocaleString('id-ID')} / ${p.total_ordered.toLocaleString('id-ID')} unit</div>
+              </td>
+              <td>
+                <div class="text-center fw-bold small mb-1 ${pctColor}">
+                  ${p.total_received > 0 ? p.percentage + '%' : '-'}
+                </div>
+                ${SupplierApp.renderProgressBar(p.percentage, p.status_kesesuaian)}
+              </td>
+              <td class="text-center">${badgeQty}</td>
+              <td class="text-center">${badgeHarga}</td>
+              <td class="text-center">
+                <div class="d-flex align-items-center justify-content-center gap-1">
+                  <a href="detail-evaluasi.html?po_id=${p.po_id}" class="action-icon-btn" title="Lihat Detail &amp; Audit">
+                    <i class="bi bi-eye"></i>
+                  </a>
+                  ${isGudang && p.status_po === 'Open' ? `
+                    <a href="penerimaan.html?po_id=${p.po_id}" class="action-icon-btn success" title="Input Surat Jalan / DO">
+                      <i class="bi bi-box-seam"></i>
+                    </a>
+                  ` : ''}
+                  ${isPurchasing && p.status_po === 'Open' ? `
+                    <button type="button" class="action-icon-btn btn-close-po" data-id="${p.po_id}" data-no="${SupplierApp.escapeHtml(p.no_po)}" title="Tutup PO Secara Manual">
+                      <i class="bi bi-lock"></i>
+                    </button>
+                  ` : ''}
+                  ${isPurchasing && p.total_received === 0 ? `
+                    <button type="button" class="action-icon-btn danger btn-delete-po" data-id="${p.po_id}" data-no="${SupplierApp.escapeHtml(p.no_po)}" title="Batalkan / Hapus PO">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  ` : ''}
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        tbody.querySelectorAll('.btn-close-po').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const poId = Number(btn.getAttribute('data-id'));
+            const noPO = btn.getAttribute('data-no');
+            SupplierApp.showConfirmModal({
+              title: `Tutup Purchase Order ${noPO}?`,
+              message: 'PO akan ditandai sebagai <strong>Closed / Selesai</strong>.',
+              confirmText: 'Ya, Tutup PO',
+              cancelText: 'Batal',
+              onConfirm: () => {
+                SupplierDB.update('purchase_order', poId, { status_po: 'Closed' });
+                SupplierApp.showToast(`PO ${noPO} berhasil ditutup.`, 'success');
+                renderPO();
+              }
+            });
+          });
+        });
+
+        tbody.querySelectorAll('.btn-delete-po').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const poId = Number(btn.getAttribute('data-id'));
+            const noPO = btn.getAttribute('data-no');
+            SupplierApp.showConfirmModal({
+              title: `Hapus Purchase Order ${noPO}?`,
+              message: 'PO ini belum memiliki penerimaan barang. Hapus permanen?',
+              confirmText: 'Ya, Hapus PO',
+              cancelText: 'Batal',
+              isDanger: true,
+              onConfirm: () => {
+                SupplierDB.find('po_detail', d => d.po_id === poId).forEach(d => SupplierDB.delete('po_detail', d.po_detail_id));
+                SupplierDB.delete('purchase_order', poId);
+                SupplierApp.showToast(`PO ${noPO} berhasil dihapus.`, 'success');
+                renderPO();
+              }
+            });
+          });
+        });
+      }
+
+      pillButtons.forEach(btn => btn.addEventListener('click', () => setFilter(btn.getAttribute('data-filter'))));
+      document.querySelectorAll('.stat-card[data-quick-filter]').forEach(card => {
+        card.style.cursor = 'pointer';
+        card.addEventListener('click', () => setFilter(card.getAttribute('data-quick-filter')));
+      });
+
+      searchInput.addEventListener('input', renderPO);
+      filterSupplier.addEventListener('change', renderPO);
+      sortSelect.addEventListener('change', renderPO);
+
+      document.getElementById('btnEksporPOExcel').addEventListener('click', () => {
+        if (typeof XLSX === 'undefined') {
+          SupplierApp.showToast('Pustaka Excel sedang dimuat.', 'warning');
+          return;
+        }
+        const todayStr = new Date().toISOString().slice(0, 10);
+        const sheetData = [
+          ['PT JIDOKA RESULT INDONESIA'],
+          ['DAFTAR PURCHASE ORDER (PO) - KUANTITAS & HARGA'],
+          [`Tanggal Unduh: ${todayStr}`],
+          [],
+          ['NO. PO', 'PEMASOK', 'TANGGAL', 'BARANG', 'NILAI PO', 'REALISASI QTY', 'STATUS QTY', 'STATUS HARGA']
+        ];
+        document.querySelectorAll('#poTableBody tr').forEach(tr => {
+          const tds = tr.querySelectorAll('td');
+          if (tds.length >= 8) {
+            sheetData.push([
+              tds[0].querySelector('.font-monospace').innerText.trim(),
+              tds[1].querySelector('.fw-bold').innerText.trim(),
+              tds[2].innerText.trim(),
+              tds[3].querySelector('.badge').innerText.trim(),
+              tds[4].querySelector('.fw-bold').innerText.trim(),
+              tds[5].innerText.trim(),
+              tds[6].innerText.trim(),
+              tds[7].innerText.trim()
+            ]);
+          }
+        });
+        const wb = XLSX.utils.book_new();
+        const ws = XLSX.utils.aoa_to_sheet(sheetData);
+        ws['!cols'] = [{ wch: 18 }, { wch: 28 }, { wch: 14 }, { wch: 28 }, { wch: 18 }, { wch: 14 }, { wch: 18 }, { wch: 18 }];
+        XLSX.utils.book_append_sheet(wb, ws, 'Purchase Orders');
+        XLSX.writeFile(wb, `Daftar_PO_PT_Jidoka_${todayStr}.xlsx`);
+        SupplierApp.showToast('Daftar PO berhasil diekspor ke Excel!', 'success');
+      });
+
+      renderPO();
+    });
+  </script>
+</body>
+</html>

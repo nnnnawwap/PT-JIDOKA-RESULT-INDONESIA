@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kelola Akun - SupplierTrack | PT Jidoka Result Indonesia</title>
+
+  <!-- Google Fonts: Merriweather & Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,300&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap 5 CSS (CDN) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Bootstrap Icons (CDN) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+  <!-- Custom SupplierTrack Design System -->
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+  <!-- Decorative Blobs -->
+  <div class="canvas-blob blob-1"></div>
+  <div class="canvas-blob blob-2"></div>
+  <div class="canvas-blob blob-3"></div>
+
+  <!-- Main Floating App Card -->
+  <div class="app-wrapper">
+    <div class="app-card">
+      
+      <!-- Injected Left Sidebar -->
+      <aside id="app-sidebar" class="app-sidebar"></aside>
+
+      <!-- Main Application Container -->
+      <main class="app-main">
+        <!-- Injected Top Bar -->
+        <header id="app-topbar" class="app-topbar"></header>
+
+        <!-- Dynamic Content Body -->
+        <section class="app-content" id="app-content">
+
+          <!-- Header Section -->
+          <div class="d-flex align-items-center justify-content-between mb-2 flex-wrap gap-3">
+            <div>
+              <div class="text-uppercase fw-bold text-muted" style="font-size: 0.72rem; letter-spacing: 0.8px;">
+                Administrasi Sistem &bull; Hak Akses
+              </div>
+              <h2 class="section-title mb-1">Manajemen Akun Pengguna</h2>
+              <p class="section-subtitle mb-0">Kelola kredensial, peran operasional, dan status akses karyawan PT Jidoka Result Indonesia.</p>
+            </div>
+            <div>
+              <button type="button" class="btn-primary-custom" id="btnTambahUser">
+                <i class="bi bi-person-plus-fill"></i> Tambah Akun Baru
+              </button>
+            </div>
+          </div>
+
+          <!-- Summary Stat Cards -->
+          <div class="row g-3">
+            <div class="col-md-4">
+              <div class="stat-card stat-card-purple" style="min-height: 82px; padding: 16px 20px;">
+                <div class="stat-card-body">
+                  <div class="stat-card-value" id="statTotalUsers" style="font-size: 1.6rem;">0</div>
+                  <div class="stat-card-label">Total Akun Terdaftar</div>
+                </div>
+                <div class="stat-card-icon-pill"><i class="bi bi-people-fill"></i></div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="stat-card stat-card-yellow" style="min-height: 82px; padding: 16px 20px;">
+                <div class="stat-card-body">
+                  <div class="stat-card-value" id="statActiveUsers" style="font-size: 1.6rem;">0</div>
+                  <div class="stat-card-label">Akun Status Aktif</div>
+                </div>
+                <div class="stat-card-icon-pill"><i class="bi bi-person-check-fill"></i></div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="stat-card stat-card-lavender" style="min-height: 82px; padding: 16px 20px;">
+                <div class="stat-card-body">
+                  <div class="stat-card-value" id="statInactiveUsers" style="font-size: 1.6rem;">0</div>
+                  <div class="stat-card-label">Akun Dinonaktifkan</div>
+                </div>
+                <div class="stat-card-icon-pill"><i class="bi bi-person-slash"></i></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Search & Role Filter Bar -->
+          <div class="card p-3 border-0 rounded-4 shadow-sm" style="background: #FFFFFF; border: 1px solid var(--border-light) !important;">
+            <div class="row g-2 align-items-center">
+              <div class="col-md-6">
+                <div class="input-group">
+                  <span class="input-group-text bg-light border-0" style="border-radius: var(--inner-radius) 0 0 var(--inner-radius);">
+                    <i class="bi bi-search text-muted"></i>
+                  </span>
+                  <input type="text" class="form-control-custom bg-light border-0" id="searchUserInput" placeholder="Cari nama lengkap atau username..." style="border-radius: 0 var(--inner-radius) var(--inner-radius) 0;">
+                </div>
+              </div>
+              <div class="col-md-4">
+                <select class="form-select-custom bg-light border-0" id="filterRoleSelect">
+                  <option value="">Semua Hak Akses / Peran</option>
+                  <option value="1">Admin Sistem</option>
+                  <option value="2">Staf Purchasing</option>
+                  <option value="3">Staf Gudang</option>
+                  <option value="4">Manajer Pengadaan</option>
+                </select>
+              </div>
+              <div class="col-md-2">
+                <button type="button" class="btn-secondary-custom w-100 justify-content-center py-2" id="btnResetUserFilter">
+                  <i class="bi bi-arrow-counterclockwise"></i> Reset
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Table Container -->
+          <div class="custom-table-container">
+            <div class="table-responsive">
+              <table class="table-custom" id="userTable">
+                <thead>
+                  <tr>
+                    <th style="width: 50px;">No</th>
+                    <th>Nama Lengkap</th>
+                    <th>Username</th>
+                    <th>Hak Akses / Peran</th>
+                    <th style="width: 110px; text-align: center;">Status</th>
+                    <th style="width: 170px; text-align: center;">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="userTableBody">
+                  <!-- Injected via JavaScript -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Empty State -->
+          <div id="userEmptyState" class="empty-state-box d-none">
+            <div class="empty-state-icon"><i class="bi bi-person-x"></i></div>
+            <div class="empty-state-title">Akun Pengguna Tidak Ditemukan</div>
+            <div class="empty-state-desc">Tidak ada akun pengguna yang sesuai dengan kata kunci atau filter peran.</div>
+          </div>
+
+        </section>
+      </main>
+
+    </div>
+  </div>
+
+  <!-- Modal Tambah / Edit Akun -->
+  <div class="modal fade" id="userModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content modal-content-custom">
+        <div class="modal-header-custom justify-content-between">
+          <div class="d-flex align-items-center gap-2">
+            <div class="modal-icon-badge"><i class="bi bi-person-fill-gear"></i></div>
+            <h5 class="modal-title-custom" id="userModalTitle">Tambah Akun Pengguna</h5>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <form id="userForm" novalidate>
+          <div class="py-2">
+            <input type="hidden" id="editUserIdInput" value="">
+            
+            <div class="form-group mb-3">
+              <label class="form-label" for="inputNamaLengkap">Nama Lengkap &amp; Gelar <span class="text-danger">*</span></label>
+              <input type="text" class="form-control-custom" id="inputNamaLengkap" placeholder="Contoh: Dwi Septiani, S.T." required>
+            </div>
+
+            <div class="row g-2 mb-3">
+              <div class="col-md-6">
+                <div class="form-group mb-0">
+                  <label class="form-label" for="inputUsername">Username Login <span class="text-danger">*</span></label>
+                  <input type="text" class="form-control-custom" id="inputUsername" placeholder="dwi_septiani" required>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group mb-0">
+                  <label class="form-label" for="inputPassword" id="labelPassword">Password Awal <span class="text-danger">*</span></label>
+                  <div class="input-group">
+                    <input type="password" class="form-control-custom" id="inputPassword" value="demo123" style="border-radius: var(--inner-radius) 0 0 var(--inner-radius); border-right: none;">
+                    <button type="button" class="password-toggle-btn" id="btnToggleUserPass" tabindex="-1" title="Lihat Password">
+                      <i class="bi bi-eye" id="iconToggleUserPass"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group mb-2">
+              <label class="form-label" for="selectRole">Hak Akses / Peran Sistem <span class="text-danger">*</span></label>
+              <select class="form-select-custom" id="selectRole" required>
+                <option value="2">Staf Purchasing (Kelola Vendor &amp; Buat PO)</option>
+                <option value="3">Staf Gudang (Input Penerimaan &amp; Surat Jalan)</option>
+                <option value="4">Manajer Pengadaan (Dashboard &amp; Laporan)</option>
+                <option value="1">Admin Sistem (Kelola Semua Akses)</option>
+              </select>
+            </div>
+
+          </div>
+          <div class="modal-footer-custom">
+            <button type="button" class="btn-secondary-custom" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn-primary-custom" id="btnSaveUser">
+              <i class="bi bi-check-lg"></i> Buat Akun
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap 5 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Core Scripts -->
+  <script src="assets/js/rules.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/app.js"></script>
+
+  <!-- Page Logic -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // 1. Auth Guard (Admin Sistem Only)
+      const isAuthorized = SupplierAuth.requireAuth(['Admin Sistem']);
+      if (!isAuthorized) return;
+
+      const currentUser = SupplierAuth.getCurrentUser();
+
+      // 2. Initialize Shell
+      SupplierApp.initShell({
+        pageTitle: 'Manajemen Akun',
+        activeNavId: 'kelola-akun',
+        allowedRoles: ['Admin Sistem']
+      });
+
+      const userModalEl = document.getElementById('userModal');
+      const bsModal = new bootstrap.Modal(userModalEl);
+      const tbody = document.getElementById('userTableBody');
+      const emptyState = document.getElementById('userEmptyState');
+      const userForm = document.getElementById('userForm');
+      const searchInput = document.getElementById('searchUserInput');
+      const filterRole = document.getElementById('filterRoleSelect');
+
+      const roleMap = {
+        1: 'Admin Sistem',
+        2: 'Staf Purchasing',
+        3: 'Staf Gudang',
+        4: 'Manajer Pengadaan'
+      };
+
+      // Password toggle in modal
+      const passInput = document.getElementById('inputPassword');
+      const passIcon = document.getElementById('iconToggleUserPass');
+      document.getElementById('btnToggleUserPass').addEventListener('click', () => {
+        if (passInput.type === 'password') {
+          passInput.type = 'text';
+          passIcon.className = 'bi bi-eye-slash text-primary';
+        } else {
+          passInput.type = 'password';
+          passIcon.className = 'bi bi-eye text-muted';
+        }
+      });
+
+      function renderUsers() {
+        const allUsers = SupplierDB.getAll('users') || [];
+        const activeCount = allUsers.filter(u => u.status_aktif !== false).length;
+        document.getElementById('statTotalUsers').innerText = allUsers.length;
+        document.getElementById('statActiveUsers').innerText = activeCount;
+        document.getElementById('statInactiveUsers').innerText = allUsers.length - activeCount;
+
+        const q = searchInput.value.trim().toLowerCase();
+        const roleFilter = filterRole.value;
+
+        const filtered = allUsers.filter(u => {
+          const matchQ = !q || u.nama_lengkap.toLowerCase().includes(q) || u.username.toLowerCase().includes(q);
+          const matchRole = !roleFilter || String(u.role_id) === roleFilter;
+          return matchQ && matchRole;
+        });
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = '';
+          emptyState.classList.remove('d-none');
+          return;
+        }
+
+        emptyState.classList.add('d-none');
+        tbody.innerHTML = filtered.map((u, idx) => {
+          const roleName = roleMap[u.role_id] || 'Pengguna';
+          const isAktif = u.status_aktif !== false;
+          const isSelf = currentUser && currentUser.user_id === u.user_id;
+          const initials = SupplierApp.getUserInitials(u.nama_lengkap);
+
+          return `
+            <tr>
+              <td class="text-muted fw-semibold">${idx + 1}</td>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <div class="user-avatar-initials" style="width: 34px; height: 34px; flex-shrink: 0;">${SupplierApp.escapeHtml(initials)}</div>
+                  <div>
+                    <div class="fw-bold text-dark">
+                      ${SupplierApp.escapeHtml(u.nama_lengkap)}
+                      ${isSelf ? '<span class="badge bg-primary-subtle text-primary ms-1" style="font-size: 0.65rem;">Anda</span>' : ''}
+                    </div>
+                    <div class="text-muted small">ID User: #${u.user_id}</div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span class="font-monospace text-primary fw-medium">${SupplierApp.escapeHtml(u.username)}</span>
+              </td>
+              <td>
+                <span class="badge bg-light text-dark border px-2 py-1">
+                  ${SupplierApp.escapeHtml(roleName)}
+                </span>
+              </td>
+              <td class="text-center">
+                <span class="${isAktif ? 'badge-open' : 'badge-closed'}">
+                  ${isAktif ? 'Aktif' : 'Nonaktif'}
+                </span>
+              </td>
+              <td class="text-center">
+                <div class="d-flex align-items-center justify-content-center gap-1">
+                  <button type="button" class="action-icon-btn btn-edit-user" data-id="${u.user_id}" title="Edit Akun &amp; Peran">
+                    <i class="bi bi-pencil"></i>
+                  </button>
+                  <button type="button" class="action-icon-btn btn-toggle-status" data-id="${u.user_id}" title="${isAktif ? 'Nonaktifkan Akun' : 'Aktifkan Akun'}" ${isSelf ? 'disabled style="opacity:0.45; cursor:not-allowed;"' : ''}>
+                    <i class="bi bi-power ${isAktif ? 'text-success' : 'text-muted'}"></i>
+                  </button>
+                  <button type="button" class="action-icon-btn danger btn-delete-user" data-id="${u.user_id}" data-name="${SupplierApp.escapeHtml(u.nama_lengkap)}" title="Hapus Akun" ${isSelf ? 'disabled style="opacity:0.45; cursor:not-allowed;"' : ''}>
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        // Bind Edit
+        tbody.querySelectorAll('.btn-edit-user').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = Number(btn.getAttribute('data-id'));
+            const user = SupplierDB.getById('users', id);
+            if (!user) return;
+            document.getElementById('userModalTitle').innerText = 'Ubah Akun Pengguna';
+            document.getElementById('editUserIdInput').value = user.user_id;
+            document.getElementById('inputNamaLengkap').value = user.nama_lengkap;
+            document.getElementById('inputUsername').value = user.username;
+            document.getElementById('inputPassword').value = '';
+            document.getElementById('inputPassword').placeholder = 'Kosongkan jika tidak diubah';
+            document.getElementById('labelPassword').innerHTML = 'Password Baru <span class="text-muted fw-normal">(Opsional)</span>';
+            document.getElementById('selectRole').value = String(user.role_id);
+            document.getElementById('btnSaveUser').innerHTML = '<i class="bi bi-check-lg"></i> Simpan Perubahan';
+            bsModal.show();
+          });
+        });
+
+        // Bind Toggle Status
+        tbody.querySelectorAll('.btn-toggle-status').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = Number(btn.getAttribute('data-id'));
+            if (currentUser && id === currentUser.user_id) {
+              SupplierApp.showToast('Anda tidak dapat menonaktifkan akun yang sedang dipakai.', 'warning');
+              return;
+            }
+            const user = SupplierDB.getById('users', id);
+            if (!user) return;
+            const nextStatus = !user.status_aktif;
+            SupplierDB.update('users', id, { status_aktif: nextStatus });
+            SupplierApp.showToast(`Status akun ${user.nama_lengkap} diubah menjadi ${nextStatus ? 'Aktif' : 'Nonaktif'}.`, 'info');
+            renderUsers();
+          });
+        });
+
+        // Bind Delete
+        tbody.querySelectorAll('.btn-delete-user').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = Number(btn.getAttribute('data-id'));
+            const name = btn.getAttribute('data-name');
+            if (currentUser && id === currentUser.user_id) return;
+            SupplierApp.showConfirmModal({
+              title: 'Hapus Akun Pengguna?',
+              message: `Hapus akun <strong>${SupplierApp.escapeHtml(name)}</strong> secara permanen?`,
+              confirmText: 'Ya, Hapus',
+              cancelText: 'Batal',
+              isDanger: true,
+              onConfirm: () => {
+                SupplierDB.delete('users', id);
+                SupplierApp.showToast(`Akun ${name} telah dihapus.`, 'success');
+                renderUsers();
+              }
+            });
+          });
+        });
+      }
+
+      document.getElementById('btnTambahUser').addEventListener('click', () => {
+        userForm.reset();
+        document.getElementById('editUserIdInput').value = '';
+        document.getElementById('userModalTitle').innerText = 'Tambah Akun Pengguna';
+        document.getElementById('inputPassword').value = 'demo123';
+        document.getElementById('inputPassword').placeholder = '';
+        document.getElementById('labelPassword').innerHTML = 'Password Awal <span class="text-danger">*</span>';
+        document.getElementById('btnSaveUser').innerHTML = '<i class="bi bi-check-lg"></i> Buat Akun';
+        bsModal.show();
+      });
+
+      userForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('editUserIdInput').value;
+        const nama = document.getElementById('inputNamaLengkap').value.trim();
+        const username = document.getElementById('inputUsername').value.trim().toLowerCase();
+        const pass = document.getElementById('inputPassword').value.trim();
+        const roleId = Number(document.getElementById('selectRole').value);
+
+        if (!nama || !username || (!editId && !pass)) {
+          SupplierApp.showToast('Harap lengkapi semua field formulir.', 'warning');
+          return;
+        }
+
+        if (pass && pass.length < 4) {
+          SupplierApp.showToast('Password minimal 4 karakter.', 'warning');
+          return;
+        }
+
+        const existing = SupplierDB.find('users', u => u.username.toLowerCase() === username && String(u.user_id) !== String(editId));
+        if (existing.length > 0) {
+          SupplierApp.showToast('Username tersebut sudah digunakan oleh akun lain.', 'danger');
+          return;
+        }
+
+        if (editId) {
+          const updates = { role_id: roleId, nama_lengkap: nama, username: username };
+          if (pass) updates.password = pass;
+          SupplierDB.update('users', Number(editId), updates);
+          if (currentUser && Number(editId) === currentUser.user_id) {
+            SupplierAuth.setCurrentUser({ ...currentUser, nama_lengkap: nama, username: username, role_id: roleId, nama_role: roleMap[roleId] });
+          }
+          SupplierApp.showToast(`Akun ${nama} berhasil diperbarui!`, 'success');
+        } else {
+          SupplierDB.insert('users', {
+            role_id: roleId,
+            nama_lengkap: nama,
+            username: username,
+            password: pass,
+            status_aktif: true
+          });
+          SupplierApp.showToast(`Akun baru untuk ${nama} berhasil dibuat!`, 'success');
+        }
+
+        bsModal.hide();
+        renderUsers();
+      });
+
+      searchInput.addEventListener('input', renderUsers);
+      filterRole.addEventListener('change', renderUsers);
+      document.getElementById('btnResetUserFilter').addEventListener('click', () => {
+        searchInput.value = '';
+        filterRole.value = '';
+        renderUsers();
+      });
+
+      renderUsers();
+    });
+  </script>
+</body>
+</html>

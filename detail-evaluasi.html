@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detail dan Evaluasi - SupplierTrack | PT Jidoka Result Indonesia</title>
+
+  <!-- Google Fonts: Merriweather & Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,300&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap 5 CSS (CDN) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Bootstrap Icons (CDN) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+  <!-- Custom SupplierTrack Design System -->
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+  <!-- Decorative Blobs -->
+  <div class="canvas-blob blob-1"></div>
+  <div class="canvas-blob blob-2"></div>
+  <div class="canvas-blob blob-3"></div>
+
+  <!-- Main Floating App Card -->
+  <div class="app-wrapper">
+    <div class="app-card">
+      
+      <!-- Injected Left Sidebar -->
+      <aside id="app-sidebar" class="app-sidebar"></aside>
+
+      <!-- Main Application Container -->
+      <main class="app-main">
+        <!-- Injected Top Bar -->
+        <header id="app-topbar" class="app-topbar"></header>
+
+        <!-- Dynamic Content Body -->
+        <section class="app-content" id="app-content">
+
+          <!-- Formal Print Header -->
+          <div class="print-only-header">
+            <div class="d-flex align-items-center gap-3">
+              <img src="assets/img/logo-jidoka.png" alt="Logo PT Jidoka" style="height: 36px;">
+              <div>
+                <h3 style="margin:0; font-family: var(--font-heading);">PT JIDOKA RESULT INDONESIA</h3>
+                <div style="font-size: 0.85rem; color: #555;">Berita Acara Evaluasi Kuantitas &amp; Harga Purchase Order</div>
+              </div>
+            </div>
+            <div class="text-end" style="font-size: 0.8rem;">
+              <div>Dokumen: <strong id="printNoPO">-</strong></div>
+              <div>Tanggal Cetak: <span id="printDateNow">-</span></div>
+            </div>
+          </div>
+
+          <!-- Header & Actions -->
+          <div class="d-flex align-items-center justify-content-between mb-2 flex-wrap gap-3">
+            <div>
+              <div class="text-uppercase fw-bold text-muted" style="font-size: 0.72rem; letter-spacing: 0.8px;">
+                <a href="purchase-order.html" class="text-decoration-none text-muted">Purchase Order</a> &bull; <span id="headerNoPO">-</span> &bull; DETAIL &amp; AUDIT
+              </div>
+              <h2 class="section-title mb-1" id="headerSupplierName">-</h2>
+              <p class="section-subtitle mb-0">
+                <i class="bi bi-calendar3 me-1"></i>Tanggal Terbit: <span id="headerTanggalPO">-</span> &bull; <span id="headerStatusBadge">-</span>
+              </p>
+            </div>
+            <div class="d-flex align-items-center gap-2 flex-wrap btn-action-area no-print">
+              <a href="purchase-order.html" class="btn-secondary-custom py-2 px-3 text-decoration-none" style="font-size: 0.82rem;">
+                <i class="bi bi-arrow-left"></i> Kembali
+              </a>
+              <button type="button" class="btn-secondary-custom py-2 px-3" onclick="window.print();" style="font-size: 0.82rem;">
+                <i class="bi bi-printer"></i> Cetak Bukti
+              </button>
+              <button type="button" id="btnTogglePOStatus" class="btn-secondary-custom py-2 px-3 d-none" style="font-size: 0.82rem;">
+                <i class="bi bi-lock"></i> Tutup PO
+              </button>
+              <a href="#" id="btnPenerimaanLanjutan" class="btn-primary-custom py-2 px-3 text-decoration-none d-none" style="font-size: 0.82rem;">
+                <i class="bi bi-box-seam"></i> Input Penerimaan
+              </a>
+            </div>
+          </div>
+
+          <!-- Multi-Item Selector Strip -->
+          <div id="multiItemTabsWrapper" class="card p-3 border-0 rounded-4 shadow-sm d-none no-print" style="background: #FFFFFF; border: 1px solid var(--border-light) !important;">
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+              <div class="d-flex align-items-center gap-2 flex-wrap">
+                <span class="text-uppercase fw-bold text-muted me-1" style="font-size: 0.7rem; letter-spacing: 0.5px;">
+                  <i class="bi bi-layers me-1 text-primary"></i>Pilih Item PO (<span id="multiItemCount">0</span>):
+                </span>
+                <div id="multiItemPills" class="d-flex flex-wrap gap-2"></div>
+              </div>
+              <span class="badge bg-light text-dark border px-3 py-1 rounded-pill" id="overallPOSummaryPill" style="font-size: 0.74rem;"></span>
+            </div>
+          </div>
+
+          <!-- Main Dual Cards Layout -->
+          <div class="row g-4">
+            
+            <!-- Left Card: Evaluasi Kinerja Kuantitas & Harga -->
+            <div class="col-lg-7">
+              <div class="card p-4 border-0 rounded-4 shadow-sm h-100" style="background: #FFFFFF; border: 1px solid var(--border-light) !important;">
+                
+                <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom flex-wrap gap-2">
+                  <div>
+                    <span class="text-uppercase fw-bold text-muted" id="evalItemIndexLabel" style="font-size: 0.7rem; letter-spacing: 0.5px;">ITEM #1 ANALISIS KINERJA</span>
+                    <h4 class="fw-bold mb-0" id="evalItemName" style="font-size: 1.15rem;">-</h4>
+                    <small class="text-muted" id="evalItemSku">Kode: -</small>
+                  </div>
+                  <div class="text-end" id="evalPriceHeaderBadge"></div>
+                </div>
+
+                <!-- Big Percent & Dual Badges Display -->
+                <div class="row align-items-center mb-3">
+                  <div class="col-sm-4 text-center mb-3 mb-sm-0">
+                    <div class="p-3 rounded-circle d-inline-flex flex-column align-items-center justify-content-center shadow-sm" id="evalPercentCircle" style="width: 126px; height: 126px; background: #F4FAFD; border: 4px solid var(--primary);">
+                      <div class="fw-bold" id="evalBigPercent" style="font-size: 1.65rem; line-height: 1; color: var(--primary);">0%</div>
+                      <div class="text-muted fw-bold text-uppercase mt-1" style="font-size: 0.62rem; letter-spacing: 0.5px;">KESESUAIAN QTY</div>
+                    </div>
+                  </div>
+                  <div class="col-sm-8">
+                    <div class="d-flex flex-wrap gap-2 mb-2" id="evalStatusBadgeArea"></div>
+                    <div class="text-muted small" id="evalNarativeText" style="line-height: 1.5; font-size: 0.81rem;"></div>
+                  </div>
+                </div>
+
+                <!-- 4 Metrics Grid (Quantity) -->
+                <div class="row g-2 mb-3 text-center">
+                  <div class="col-6 col-sm-3">
+                    <div class="p-2 rounded-3 border bg-light">
+                      <div class="text-muted text-uppercase" style="font-size: 0.63rem; font-weight: 700;">1. Dipesan</div>
+                      <div class="fw-bold text-dark mt-1" id="metricOrdered" style="font-size: 0.94rem;">-</div>
+                      <div class="text-muted" style="font-size: 0.63rem;">Target PO</div>
+                    </div>
+                  </div>
+                  <div class="col-6 col-sm-3">
+                    <div class="p-2 rounded-3 border bg-light">
+                      <div class="text-muted text-uppercase" style="font-size: 0.63rem; font-weight: 700;">2. Diterima</div>
+                      <div class="fw-bold text-primary mt-1" id="metricReceived" style="font-size: 0.94rem;">-</div>
+                      <div class="text-muted" style="font-size: 0.63rem;">Fisik Gudang</div>
+                    </div>
+                  </div>
+                  <div class="col-6 col-sm-3">
+                    <div class="p-2 rounded-3 border bg-light">
+                      <div class="text-muted text-uppercase" style="font-size: 0.63rem; font-weight: 700;">3. Selisih Qty</div>
+                      <div class="fw-bold mt-1" id="metricDiff" style="font-size: 0.94rem;">-</div>
+                      <div class="text-muted" id="metricDiffLabel" style="font-size: 0.63rem;">Deviasi</div>
+                    </div>
+                  </div>
+                  <div class="col-6 col-sm-3">
+                    <div class="p-2 rounded-3 border bg-light">
+                      <div class="text-muted text-uppercase" style="font-size: 0.63rem; font-weight: 700;">4. Mutu QC</div>
+                      <div class="fw-bold text-success mt-1" style="font-size: 0.94rem;">100%</div>
+                      <div class="text-muted" style="font-size: 0.63rem;">Lolos QC</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Price Conformity Audit Box -->
+                <div class="p-3 rounded-3 border mb-3" style="background: #F4FAFD; border-color: var(--lavender-border) !important;">
+                  <div class="d-flex align-items-center justify-content-between mb-2">
+                    <span class="text-uppercase fw-bold text-primary" style="font-size: 0.68rem; letter-spacing: 0.5px;">
+                      <i class="bi bi-cash-coin me-1"></i>Audit Kesesuaian Harga Produk
+                    </span>
+                    <span id="priceVarianceSummaryBadge"></span>
+                  </div>
+                  <div class="row g-2 text-center">
+                    <div class="col-4">
+                      <div class="p-2 rounded-2 bg-white border">
+                        <div class="text-muted" style="font-size: 0.65rem;">Harga Kontrak PO</div>
+                        <div class="fw-bold text-dark" id="pricePOUnit" style="font-size: 0.88rem;">-</div>
+                      </div>
+                    </div>
+                    <div class="col-4">
+                      <div class="p-2 rounded-2 bg-white border">
+                        <div class="text-muted" style="font-size: 0.65rem;">Harga Faktur Rata2</div>
+                        <div class="fw-bold text-primary" id="priceActualUnit" style="font-size: 0.88rem;">-</div>
+                      </div>
+                    </div>
+                    <div class="col-4">
+                      <div class="p-2 rounded-2 bg-white border">
+                        <div class="text-muted" style="font-size: 0.65rem;">Selisih / Unit</div>
+                        <div class="fw-bold" id="priceUnitDiff" style="font-size: 0.88rem;">-</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="d-flex justify-content-between mt-2 pt-2 border-top small" style="font-size: 0.74rem;">
+                    <span class="text-muted">Total Nilai Kontrak PO: <strong class="text-dark" id="totalValuePO">-</strong></span>
+                    <span class="text-muted">Realisasi Faktur: <strong class="text-primary" id="totalValueActual">-</strong></span>
+                  </div>
+                </div>
+
+                <!-- Transparent Formula Callout -->
+                <div class="p-3 rounded-3 mt-auto" style="background: #F4FAFD; border-left: 3px solid var(--primary);">
+                  <div class="text-uppercase fw-bold text-muted mb-1" style="font-size: 0.66rem; letter-spacing: 0.5px;">
+                    Formula Perhitungan Otomatis Sistem (Audit Trail):
+                  </div>
+                  <div class="font-monospace small text-dark" id="formulaNumericPreview" style="font-size: 0.74rem;"></div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Right Card: Riwayat Penerimaan / DO Log -->
+            <div class="col-lg-5">
+              <div class="card p-4 border-0 rounded-4 shadow-sm h-100 d-flex flex-column" style="background: #FFFFFF; border: 1px solid var(--border-light) !important;">
+                
+                <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+                  <div>
+                    <h4 class="fw-bold mb-0" style="font-size: 1.05rem;">Riwayat Penerimaan</h4>
+                    <p class="text-muted small mb-0">Surat Jalan (DO) &amp; Harga Faktur per Kedatangan</p>
+                  </div>
+                  <div class="stat-card-icon-pill" style="width: 36px; height: 36px; font-size: 1rem; background: var(--lavender); color: var(--primary-dark);">
+                    <i class="bi bi-receipt"></i>
+                  </div>
+                </div>
+
+                <div id="receiptHistoryList" class="d-flex flex-column gap-3 mb-3"></div>
+
+                <div class="p-3 mt-auto rounded-3 border" style="background: #F4FAFD;">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                      <span class="text-uppercase text-muted fw-bold" style="font-size: 0.68rem;">Total Terakumulasi Item Ini:</span>
+                      <div class="fw-bold text-primary" id="historyAccumulatedTotal" style="font-size: 1.05rem;">-</div>
+                    </div>
+                    <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill" style="font-size: 0.72rem;">
+                      <i class="bi bi-check-all me-1"></i> Terverifikasi
+                    </span>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+          </div>
+
+          <!-- All Line Items Breakdown Table -->
+          <div class="card p-4 border-0 rounded-4 shadow-sm" style="background: #FFFFFF; border: 1px solid var(--border-light) !important;">
+            <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom flex-wrap gap-2">
+              <div>
+                <h4 class="fw-bold mb-0" style="font-size: 1.02rem;">Rekapitulasi Seluruh Baris Item PO</h4>
+                <p class="text-muted small mb-0">Klik baris item untuk meninjau rincian evaluasi kuantitas, harga, dan histori Surat Jalan.</p>
+              </div>
+              <span class="text-muted small" id="poNotesInline"></span>
+            </div>
+            <div class="custom-table-container">
+              <div class="table-responsive">
+                <table class="table-custom">
+                  <thead>
+                    <tr>
+                      <th>KODE &amp; NAMA BARANG</th>
+                      <th style="text-align: right;">DIPESAN</th>
+                      <th style="text-align: right;">DITERIMA</th>
+                      <th style="text-align: right;">HARGA PO</th>
+                      <th style="text-align: right;">HARGA FAKTUR</th>
+                      <th style="text-align: center;">STATUS QTY</th>
+                      <th style="text-align: center;">STATUS HARGA</th>
+                    </tr>
+                  </thead>
+                  <tbody id="allLinesSummaryBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+        </section>
+      </main>
+
+    </div>
+  </div>
+
+  <!-- Bootstrap 5 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Core Scripts -->
+  <script src="assets/js/rules.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/app.js"></script>
+
+  <!-- Page Logic -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const isAuthorized = SupplierAuth.requireAuth(['Admin Sistem', 'Staf Purchasing', 'Staf Gudang', 'Manajer Pengadaan']);
+      if (!isAuthorized) return;
+
+      SupplierApp.initShell({
+        pageTitle: 'Detail dan Evaluasi',
+        activeNavId: 'purchase-order',
+        allowedRoles: ['Admin Sistem', 'Staf Purchasing', 'Staf Gudang', 'Manajer Pengadaan']
+      });
+
+      const urlParams = new URLSearchParams(window.location.search);
+      let poId = urlParams.get('po_id') ? Number(urlParams.get('po_id')) : 1;
+
+      const allPOs = SupplierDB.getAll('purchase_order') || [];
+      let po = allPOs.find(p => p.po_id === poId) || allPOs[0];
+
+      if (!po) {
+        SupplierApp.showToast('Data Purchase Order tidak ditemukan.', 'danger');
+        setTimeout(() => window.location.href = 'purchase-order.html', 1500);
+        return;
+      }
+
+      poId = po.po_id;
+
+      const allSuppliers = SupplierDB.getAll('supplier') || [];
+      const allItems = SupplierDB.getAll('item') || [];
+      const allPODetails = SupplierDB.getAll('po_detail') || [];
+      const allReceipts = SupplierDB.getAll('goods_receipt') || [];
+      const allReceiptDetails = SupplierDB.getAll('receipt_detail') || [];
+      const allUsers = SupplierDB.getAll('users') || [];
+
+      const supplier = allSuppliers.find(s => s.supplier_id === po.supplier_id) || { nama_supplier: 'Vendor #' + po.supplier_id };
+      const lines = allPODetails.filter(d => d.po_id === poId);
+
+      document.getElementById('headerNoPO').innerText = po.no_po;
+      document.getElementById('printNoPO').innerText = po.no_po;
+      document.getElementById('printDateNow').innerText = SupplierApp.formatIndonesianDate(new Date());
+      document.getElementById('headerSupplierName').innerText = supplier.nama_supplier;
+      document.getElementById('headerTanggalPO').innerText = SupplierApp.formatShortIndoDate(po.tanggal_po);
+      document.getElementById('poNotesInline').innerText = po.keterangan ? `Catatan PO: ${po.keterangan}` : '';
+
+      function renderPOStatusHeader() {
+        document.getElementById('headerStatusBadge').innerHTML = po.status_po === 'Open'
+          ? '<span class="badge-open">Status: Terbuka</span>'
+          : '<span class="badge-closed">Status: Selesai / Ditutup</span>';
+      }
+      renderPOStatusHeader();
+
+      const currentUser = SupplierAuth.getCurrentUser();
+      const canReceive = currentUser && (currentUser.nama_role === 'Staf Gudang' || currentUser.nama_role === 'Admin Sistem');
+      const canCloseToggle = currentUser && (currentUser.nama_role === 'Staf Purchasing' || currentUser.nama_role === 'Admin Sistem');
+
+      if (canReceive && po.status_po === 'Open') {
+        const btnTerima = document.getElementById('btnPenerimaanLanjutan');
+        btnTerima.href = `penerimaan.html?po_id=${po.po_id}`;
+        btnTerima.classList.remove('d-none');
+      }
+
+      if (canCloseToggle) {
+        const btnToggle = document.getElementById('btnTogglePOStatus');
+        btnToggle.classList.remove('d-none');
+        function syncToggleBtn() {
+          btnToggle.innerHTML = po.status_po === 'Open'
+            ? '<i class="bi bi-lock"></i> Tutup PO'
+            : '<i class="bi bi-unlock"></i> Buka Kembali PO';
+        }
+        syncToggleBtn();
+        btnToggle.addEventListener('click', () => {
+          const nextStatus = po.status_po === 'Open' ? 'Closed' : 'Open';
+          SupplierApp.showConfirmModal({
+            title: nextStatus === 'Closed' ? `Tutup PO ${po.no_po}?` : `Buka Kembali PO ${po.no_po}?`,
+            message: nextStatus === 'Closed'
+              ? 'PO akan ditandai Selesai / Ditutup.'
+              : 'PO akan dibuka kembali untuk penerimaan susulan.',
+            confirmText: nextStatus === 'Closed' ? 'Ya, Tutup PO' : 'Ya, Buka Kembali',
+            cancelText: 'Batal',
+            onConfirm: () => {
+              po = SupplierDB.update('purchase_order', po.po_id, { status_po: nextStatus });
+              renderPOStatusHeader();
+              syncToggleBtn();
+              SupplierApp.showToast(`Status PO ${po.no_po} diubah menjadi ${nextStatus}.`, 'success');
+              setTimeout(() => window.location.reload(), 500);
+            }
+          });
+        });
+      }
+
+      const enrichedLines = lines.map((line, index) => {
+        const item = allItems.find(i => i.item_id === line.item_id) || { nama_barang: 'Material Pesanan', satuan: 'Unit', kode_barang: 'BRG', harga_standar: 0 };
+        const code = item.kode_barang || item.kode_sku || `BRG-${String(item.item_id).padStart(3, '0')}`;
+        const hargaPO = Number(line.harga_satuan) || Number(item.harga_standar) || 0;
+        const cumulativeReceived = SupplierRules.calculateCumulativeQty(line.po_detail_id, allReceiptDetails);
+        const ordered = Number(line.qty_dipesan) || 0;
+        const selisih = cumulativeReceived - ordered;
+        const persentase = SupplierRules.calculatePercentage(cumulativeReceived, ordered);
+        const statusKesesuaian = cumulativeReceived > 0
+          ? SupplierRules.determineStatus(cumulativeReceived, ordered, po.status_po === 'Closed')
+          : 'Menunggu Penerimaan';
+
+        const pInfo = SupplierRules.calculateWeightedAvgPrice(line.po_detail_id, allReceiptDetails, hargaPO);
+        const hargaAktual = pInfo.avgPrice;
+        const selisihHarga = hargaAktual - hargaPO;
+        const deviasiHargaPersen = SupplierRules.calculatePriceVariancePercent(hargaAktual, hargaPO);
+        const statusHarga = cumulativeReceived > 0
+          ? SupplierRules.determinePriceConformityStatus(hargaAktual, hargaPO)
+          : 'Belum Dinilai';
+
+        return {
+          index,
+          line,
+          item,
+          code,
+          ordered,
+          cumulativeReceived,
+          selisih,
+          persentase,
+          statusKesesuaian,
+          hargaPO,
+          hargaAktual,
+          selisihHarga,
+          deviasiHargaPersen,
+          totalNilaiPO: ordered * hargaPO,
+          totalNilaiAktual: pInfo.totalReceivedValue,
+          statusHarga
+        };
+      });
+
+      let selectedLineIndex = 0;
+      if (enrichedLines.length > 1) {
+        document.getElementById('multiItemTabsWrapper').classList.remove('d-none');
+        document.getElementById('multiItemCount').innerText = enrichedLines.length;
+        const grandOrderedVal = enrichedLines.reduce((s, x) => s + x.totalNilaiPO, 0);
+        const grandActualVal = enrichedLines.reduce((s, x) => s + x.totalNilaiAktual, 0);
+        document.getElementById('overallPOSummaryPill').innerHTML = `Total Kontrak: <strong>${SupplierRules.formatRupiah(grandOrderedVal)}</strong> | Faktur: <strong>${SupplierRules.formatRupiah(grandActualVal)}</strong>`;
+      }
+
+      function renderMultiItemPills() {
+        const container = document.getElementById('multiItemPills');
+        if (!container) return;
+        container.innerHTML = enrichedLines.map((x, idx) => `
+          <button type="button" class="filter-chip ${idx === selectedLineIndex ? 'active' : ''}" data-item-idx="${idx}">
+            #${idx + 1}: ${SupplierApp.escapeHtml(x.item.nama_barang)} (${x.persentase}%)
+          </button>
+        `).join('');
+        container.querySelectorAll('.filter-chip').forEach(btn => {
+          btn.addEventListener('click', () => {
+            selectedLineIndex = Number(btn.getAttribute('data-item-idx'));
+            renderActiveItem();
+          });
+        });
+      }
+
+      function renderAllLinesSummaryTable() {
+        const body = document.getElementById('allLinesSummaryBody');
+        body.innerHTML = enrichedLines.map((x, idx) => {
+          const isSelected = idx === selectedLineIndex;
+          return `
+            <tr class="row-clickable" data-item-idx="${idx}" style="${isSelected ? 'background: var(--lavender-subtle);' : ''}">
+              <td>
+                <div class="fw-bold text-dark">${SupplierApp.escapeHtml(x.item.nama_barang)}</div>
+                <div class="text-muted small">Kode: ${SupplierApp.escapeHtml(x.code)} &bull; Satuan: ${SupplierApp.escapeHtml(x.item.satuan)}</div>
+              </td>
+              <td class="text-end fw-bold">${x.ordered.toLocaleString('id-ID')} ${SupplierApp.escapeHtml(x.item.satuan)}</td>
+              <td class="text-end fw-bold text-primary">${x.cumulativeReceived.toLocaleString('id-ID')} ${SupplierApp.escapeHtml(x.item.satuan)}</td>
+              <td class="text-end text-nowrap">${SupplierRules.formatRupiah(x.hargaPO)}</td>
+              <td class="text-end text-nowrap fw-semibold ${x.selisihHarga > 0 ? 'text-danger' : (x.selisihHarga < 0 ? 'text-primary' : 'text-success')}">
+                ${x.cumulativeReceived > 0 ? SupplierRules.formatRupiah(x.hargaAktual) : '-'}
+              </td>
+              <td class="text-center">${SupplierApp.getStatusBadgeHtml(x.statusKesesuaian, x.persentase + '%')}</td>
+              <td class="text-center">${SupplierApp.getPriceBadgeHtml(x.statusHarga)}</td>
+            </tr>
+          `;
+        }).join('');
+
+        body.querySelectorAll('tr[data-item-idx]').forEach(tr => {
+          tr.addEventListener('click', () => {
+            selectedLineIndex = Number(tr.getAttribute('data-item-idx'));
+            renderActiveItem();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+      }
+
+      function renderActiveItem() {
+        const current = enrichedLines[selectedLineIndex];
+        if (!current) return;
+
+        renderMultiItemPills();
+        renderAllLinesSummaryTable();
+
+        const { line, item, code, ordered, cumulativeReceived, selisih, persentase, statusKesesuaian, hargaPO, hargaAktual, selisihHarga, deviasiHargaPersen, totalNilaiPO, totalNilaiAktual, statusHarga } = current;
+
+        document.getElementById('evalItemIndexLabel').innerText = `ITEM #${selectedLineIndex + 1} DARI ${enrichedLines.length} — ANALISIS KINERJA`;
+        document.getElementById('evalItemName').innerText = item.nama_barang;
+        document.getElementById('evalItemSku').innerText = `Kode: ${code} • Satuan: ${item.satuan}`;
+        document.getElementById('evalBigPercent').innerText = `${persentase}%`;
+        document.getElementById('evalPriceHeaderBadge').innerHTML = SupplierApp.getPriceBadgeHtml(statusHarga);
+
+        const badgeArea = document.getElementById('evalStatusBadgeArea');
+        const narative = document.getElementById('evalNarativeText');
+        const circle = document.getElementById('evalPercentCircle');
+        const bigPctEl = document.getElementById('evalBigPercent');
+
+        let qtyBadgeHtml = '';
+        if (statusKesesuaian === 'Sesuai') {
+          qtyBadgeHtml = `<span class="badge-conformity badge-sesuai"><i class="bi bi-check-circle-fill"></i>QTY SESUAI (100%)</span>`;
+          narative.innerHTML = `Realisasi barang <strong>memenuhi kuantitas pesanan secara penuh</strong> (${cumulativeReceived.toLocaleString('id-ID')} ${item.satuan}). `;
+          circle.style.borderColor = 'var(--success)';
+          bigPctEl.style.color = 'var(--success)';
+        } else if (statusKesesuaian === 'Under-supply') {
+          qtyBadgeHtml = `<span class="badge-conformity badge-under-supply"><i class="bi bi-arrow-down-circle-fill"></i>UNDER-SUPPLY</span>`;
+          narative.innerHTML = `Realisasi barang <strong>kurang dari kuantitas pesanan</strong> (${Math.abs(selisih).toLocaleString('id-ID')} ${item.satuan} defisit). `;
+          circle.style.borderColor = 'var(--warning)';
+          bigPctEl.style.color = 'var(--warning)';
+        } else if (statusKesesuaian === 'Over-supply') {
+          qtyBadgeHtml = `<span class="badge-conformity badge-over-supply"><i class="bi bi-arrow-up-circle-fill"></i>OVER-SUPPLY</span>`;
+          narative.innerHTML = `Barang diterima <strong>melebihi target pesanan</strong> (+${selisih.toLocaleString('id-ID')} ${item.satuan} surplus). `;
+          circle.style.borderColor = 'var(--danger)';
+          bigPctEl.style.color = 'var(--danger)';
+        } else {
+          qtyBadgeHtml = `<span class="badge-conformity" style="background:#F0FAFE; color:#007EB3; border:1px solid #B3E6FA;"><i class="bi bi-hourglass-split"></i>MENUNGGU</span>`;
+          narative.innerHTML = `Barang belum diterima di gudang. `;
+          circle.style.borderColor = 'var(--primary)';
+          bigPctEl.style.color = 'var(--primary)';
+        }
+
+        if (cumulativeReceived > 0) {
+          if (statusHarga === 'Sesuai') narative.innerHTML += `Harga faktur <strong>sesuai kontrak PO</strong> (${SupplierRules.formatRupiah(hargaPO)}/${item.satuan}).`;
+          else if (statusHarga === 'Over-price') narative.innerHTML += `<span class="text-danger fw-semibold">Harga faktur melebihi PO sebesar +${SupplierRules.formatRupiah(selisihHarga)} (+${deviasiHargaPersen}%).</span>`;
+          else narative.innerHTML += `<span class="text-primary fw-semibold">Harga faktur lebih rendah ${SupplierRules.formatRupiah(Math.abs(selisihHarga))} (${deviasiHargaPersen}%) dari kontrak PO.</span>`;
+        }
+
+        badgeArea.innerHTML = qtyBadgeHtml + ' ' + SupplierApp.getPriceBadgeHtml(statusHarga);
+
+        document.getElementById('metricOrdered').innerText = `${ordered.toLocaleString('id-ID')} ${item.satuan}`;
+        document.getElementById('metricReceived').innerText = `${cumulativeReceived.toLocaleString('id-ID')} ${item.satuan}`;
+
+        const diffEl = document.getElementById('metricDiff');
+        const diffLabel = document.getElementById('metricDiffLabel');
+        if (selisih < 0) {
+          diffEl.innerHTML = `<span class="text-danger">${selisih.toLocaleString('id-ID')} ${item.satuan}</span>`;
+          diffLabel.innerText = 'Defisit Kurang';
+        } else if (selisih > 0) {
+          diffEl.innerHTML = `<span class="text-warning">+${selisih.toLocaleString('id-ID')} ${item.satuan}</span>`;
+          diffLabel.innerText = 'Surplus Berlebih';
+        } else {
+          diffEl.innerHTML = `<span class="text-success">0 ${item.satuan}</span>`;
+          diffLabel.innerText = 'Presisi Nol';
+        }
+
+        // Price Audit Box
+        document.getElementById('pricePOUnit').innerText = SupplierRules.formatRupiah(hargaPO);
+        document.getElementById('priceActualUnit').innerText = cumulativeReceived > 0 ? SupplierRules.formatRupiah(hargaAktual) : '-';
+        const priceDiffEl = document.getElementById('priceUnitDiff');
+        if (cumulativeReceived === 0) {
+          priceDiffEl.innerHTML = '<span class="text-muted">-</span>';
+        } else if (selisihHarga > 0) {
+          priceDiffEl.innerHTML = `<span class="text-danger">+${SupplierRules.formatRupiah(selisihHarga)}</span>`;
+        } else if (selisihHarga < 0) {
+          priceDiffEl.innerHTML = `<span class="text-primary">${SupplierRules.formatRupiah(selisihHarga)}</span>`;
+        } else {
+          priceDiffEl.innerHTML = `<span class="text-success">Rp 0</span>`;
+        }
+        document.getElementById('priceVarianceSummaryBadge').innerHTML = cumulativeReceived > 0
+          ? `<span class="badge bg-white text-dark border" style="font-size:0.7rem;">Deviasi: ${deviasiHargaPersen > 0 ? '+' : ''}${deviasiHargaPersen}%</span>`
+          : '';
+        document.getElementById('totalValuePO').innerText = SupplierRules.formatRupiah(totalNilaiPO);
+        document.getElementById('totalValueActual').innerText = cumulativeReceived > 0 ? SupplierRules.formatRupiah(totalNilaiAktual) : 'Rp 0';
+
+        document.getElementById('formulaNumericPreview').innerText =
+          `Qty: (${cumulativeReceived.toLocaleString('id-ID')} ÷ ${ordered.toLocaleString('id-ID')}) × 100% = ${persentase}% | Harga: ${SupplierRules.formatRupiah(hargaAktual)} vs ${SupplierRules.formatRupiah(hargaPO)} (${deviasiHargaPersen > 0 ? '+' : ''}${deviasiHargaPersen}%)`;
+
+        // Receipts timeline
+        const relevantReceipts = allReceipts.filter(r => r.po_id === poId);
+        const historyListEl = document.getElementById('receiptHistoryList');
+
+        if (relevantReceipts.length === 0) {
+          historyListEl.innerHTML = `
+            <div class="empty-state-box py-4">
+              <div class="empty-state-icon" style="width:48px;height:48px;font-size:1.2rem;"><i class="bi bi-inbox"></i></div>
+              <div class="empty-state-title" style="font-size:0.9rem;">Belum Ada Penerimaan</div>
+              <div class="empty-state-desc" style="font-size:0.75rem;">Surat Jalan belum diinput oleh Staf Gudang untuk nomor PO ini.</div>
+            </div>
+          `;
+          document.getElementById('historyAccumulatedTotal').innerText = `0 / ${ordered.toLocaleString('id-ID')} ${item.satuan}`;
+        } else {
+          let runningSum = 0;
+          historyListEl.innerHTML = relevantReceipts.map(rc => {
+            const det = allReceiptDetails.find(d => d.receipt_id === rc.receipt_id && d.po_detail_id === line.po_detail_id);
+            const qtyThisDO = det ? det.qty_diterima : 0;
+            const hargaDO = det && det.harga_faktur !== undefined ? Number(det.harga_faktur) : hargaPO;
+            runningSum += qtyThisDO;
+            const qcLabel = det && det.kondisi_barang ? det.kondisi_barang : 'Baik (Lolos QC)';
+            const staffUser = allUsers.find(u => u.user_id === rc.user_id) || { nama_lengkap: 'Budi Santoso' };
+            const doPriceStatus = SupplierRules.determinePriceConformityStatus(hargaDO, hargaPO);
+
+            return `
+              <div class="p-3 rounded-3 border" style="background: #FFFFFF;">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                  <div>
+                    <span class="fw-bold text-dark font-monospace" style="font-size: 0.88rem;">
+                      <i class="bi bi-file-text text-primary me-1"></i>${SupplierApp.escapeHtml(rc.no_do)}
+                    </span>
+                    <div class="text-muted small" style="font-size: 0.72rem;">
+                      <i class="bi bi-clock me-1"></i>${SupplierApp.formatShortIndoDate(rc.tanggal_terima)} &bull; ${SupplierApp.escapeHtml(staffUser.nama_lengkap)}
+                    </div>
+                  </div>
+                  <div class="text-end">
+                    <span class="badge bg-primary-subtle text-primary fw-bold d-block mb-1" style="font-size: 0.78rem;">
+                      +${qtyThisDO.toLocaleString('id-ID')} ${SupplierApp.escapeHtml(item.satuan)}
+                    </span>
+                    <span class="badge bg-light text-muted border" style="font-size: 0.64rem;">${SupplierApp.escapeHtml(qcLabel)}</span>
+                  </div>
+                </div>
+                <div class="d-flex justify-content-between align-items-center p-2 rounded-2 mb-2" style="background: #F4FAFD; font-size: 0.74rem;">
+                  <span class="text-muted">Harga Faktur: <strong class="text-dark">${SupplierRules.formatRupiah(hargaDO)}</strong>/${SupplierApp.escapeHtml(item.satuan)}</span>
+                  ${SupplierApp.getPriceBadgeHtml(doPriceStatus)}
+                </div>
+                <div class="text-muted small" style="font-size: 0.73rem;">
+                  <i class="bi bi-chat-left-text me-1"></i>${SupplierApp.escapeHtml(rc.keterangan || 'Barang diterima lengkap dan lolos inspeksi fisik.')}
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          document.getElementById('historyAccumulatedTotal').innerText = `${runningSum.toLocaleString('id-ID')} / ${ordered.toLocaleString('id-ID')} ${item.satuan}`;
+        }
+      }
+
+      renderActiveItem();
+    });
+  </script>
+</body>
+</html>

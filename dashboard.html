@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - SupplierTrack | PT Jidoka Result Indonesia</title>
+
+  <!-- Google Fonts: Merriweather & Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,300&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap 5 CSS (CDN) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Bootstrap Icons (CDN) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+  <!-- Custom SupplierTrack Design System -->
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+  <!-- Decorative Blobs -->
+  <div class="canvas-blob blob-1"></div>
+  <div class="canvas-blob blob-2"></div>
+  <div class="canvas-blob blob-3"></div>
+
+  <!-- Main Floating App Card -->
+  <div class="app-wrapper">
+    <div class="app-card">
+      
+      <!-- Injected Left Sidebar -->
+      <aside id="app-sidebar" class="app-sidebar"></aside>
+
+      <!-- Main Application Container -->
+      <main class="app-main">
+        <!-- Injected Top Bar -->
+        <header id="app-topbar" class="app-topbar"></header>
+
+        <!-- Dynamic Content Body -->
+        <section class="app-content" id="app-content">
+
+          <!-- 1. Lavender Greeting Banner with Original Flat SVG Illustration -->
+          <div class="greeting-banner">
+            <div class="greeting-banner-content">
+              <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-2" style="background: rgba(255,255,255,0.65); font-size: 0.72rem; font-weight: 600; color: var(--primary-dark);">
+                <i class="bi bi-stars text-primary"></i>
+                <span id="greetingRoleBadge">Portal Operasional Pengadaan</span>
+              </div>
+              <h2 class="greeting-title" id="greetingUserTitle">Halo, Rekan Kerja</h2>
+              <p class="greeting-subtitle" id="greetingRoleSub">
+                Pantau kesesuaian kuantitas penerimaan barang pesanan terhadap purchase order PT Jidoka Result Indonesia.
+              </p>
+              <div class="d-flex flex-wrap gap-2 mt-3" id="greetingQuickLinks"></div>
+            </div>
+            
+            <!-- Original Flat SVG Illustration -->
+            <div class="greeting-svg-illustration">
+              <svg viewBox="0 0 280 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="230" cy="35" r="14" fill="#B3E6FA" opacity="0.6"/>
+                <circle cx="230" cy="35" r="5" fill="#00AEEB"/>
+                <circle cx="170" cy="45" r="8" fill="#FFFFFF" opacity="0.7"/>
+                <circle cx="265" cy="80" r="4" fill="#00AEEB" opacity="0.45"/>
+                <ellipse cx="195" cy="142" rx="75" ry="10" fill="#B3E6FA"/>
+                <path d="M125 138L140 126H260L250 138H125Z" fill="#FFFFFF" stroke="#007EB3" stroke-width="2"/>
+                <path d="M125 138L130 148H245L250 138H125Z" fill="#B3E6FA" stroke="#007EB3" stroke-width="1.5"/>
+                <path d="M165 130C165 95 180 85 198 85C216 85 230 95 230 130H165Z" fill="#F7C443"/>
+                <path d="M190 92L198 108L206 92H190Z" fill="#FFFFFF"/>
+                <path d="M185 88L198 116L211 88" stroke="#007EB3" stroke-width="2"/>
+                <rect x="193" y="74" width="10" height="12" rx="3" fill="#FFDFC4"/>
+                <circle cx="198" cy="68" r="14" fill="#FFDFC4"/>
+                <path d="M184 68C184 52 195 44 208 48C218 52 216 66 216 78C213 72 208 68 200 68C194 68 188 74 186 78C184 75 184 71 184 68Z" fill="#0B4F7A"/>
+                <path d="M184 68C182 82 178 98 174 108C178 102 184 88 186 80" stroke="#0B4F7A" stroke-width="3" stroke-linecap="round"/>
+                <rect x="145" y="118" width="10" height="12" rx="2" fill="#FFFFFF" stroke="#007EB3" stroke-width="1.5"/>
+                <path d="M145 121C142 121 140 123 140 125C140 127 142 129 145 129" stroke="#007EB3" stroke-width="1.5"/>
+                <ellipse cx="150" cy="118" rx="5" ry="1.5" fill="#00AEEB"/>
+                <path d="M205 106L242 102L246 128L210 130L205 106Z" fill="#007EB3"/>
+                <polygon points="208,108 240,105 244,126 212,128" fill="#F0FAFE"/>
+                <circle cx="226" cy="116" r="3" fill="#00AEEB"/>
+                <polygon points="198,130 248,127 252,132 202,134" fill="#0B4F7A"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- 2. Section Header: Overview -->
+          <div class="section-header-row">
+            <div>
+              <h3 class="section-title">Ringkasan Evaluasi Kuantitas</h3>
+              <p class="section-subtitle" id="overviewDynamicSubtitle">Memuat ringkasan Purchase Order aktif...</p>
+            </div>
+            <span class="badge bg-light text-dark border rounded-pill px-3 py-2" style="font-size: 0.74rem;" id="avgComplianceBadge">
+              <i class="bi bi-speedometer2 text-primary me-1"></i> Kepatuhan Rata-rata: <strong>-</strong>
+            </span>
+          </div>
+
+          <!-- 3. 4 Colored Stat Cards Grid -->
+          <div class="stats-grid" id="statsOverviewGrid">
+            <div class="stat-card stat-card-yellow" role="button" data-stat-filter="all" title="Klik untuk melihat semua evaluasi">
+              <div class="stat-card-body">
+                <div class="stat-card-value" id="statTotalPO">0</div>
+                <div class="stat-card-label">Total Purchase Order</div>
+              </div>
+              <div class="stat-card-icon-pill">
+                <i class="bi bi-file-earmark-text-fill"></i>
+              </div>
+            </div>
+
+            <div class="stat-card stat-card-purple" role="button" data-stat-filter="Sesuai" title="Filter evaluasi Sesuai (100%)">
+              <div class="stat-card-body">
+                <div class="stat-card-value" id="statSesuai">0</div>
+                <div class="stat-card-label">Kesesuaian Sesuai (100%)</div>
+              </div>
+              <div class="stat-card-icon-pill">
+                <i class="bi bi-check-circle-fill"></i>
+              </div>
+            </div>
+
+            <div class="stat-card stat-card-pink" role="button" data-stat-filter="Under-supply" title="Filter evaluasi Under-supply">
+              <div class="stat-card-body">
+                <div class="stat-card-value" id="statUnderSupply">0</div>
+                <div class="stat-card-label">Under-supply (&lt; 100%)</div>
+              </div>
+              <div class="stat-card-icon-pill">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+              </div>
+            </div>
+
+            <div class="stat-card stat-card-lavender" role="button" data-stat-filter="Over-supply" title="Filter evaluasi Over-supply">
+              <div class="stat-card-body">
+                <div class="stat-card-value" id="statOverSupply">0</div>
+                <div class="stat-card-label">Over-supply (&gt; 100%)</div>
+              </div>
+              <div class="stat-card-icon-pill">
+                <i class="bi bi-arrow-up-right-circle-fill"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. Analytics Charts & Priority Tasks Row -->
+          <div class="row g-4">
+            <!-- Chart 1: Monthly Volume Comparison -->
+            <div class="col-lg-7">
+              <div class="card p-4 border-0 rounded-4 shadow-sm h-100" style="background: #FFFFFF; border: 1px solid var(--border-light) !important;">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                  <div>
+                    <h4 class="section-title mb-0" style="font-size: 1rem;">Tren Volume Pemesanan vs Penerimaan</h4>
+                    <p class="section-subtitle mb-0">Akumulasi unit dipesan dan diterima per bulan</p>
+                  </div>
+                  <span class="badge bg-light text-primary border rounded-pill" style="font-size: 0.7rem;">Grafik Interaktif</span>
+                </div>
+                <div style="position: relative; height: 230px;">
+                  <canvas id="monthlyVolumeChart"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <!-- Chart 2 & Role Priority Tasks -->
+            <div class="col-lg-5">
+              <div class="card p-4 border-0 rounded-4 shadow-sm h-100 d-flex flex-column" style="background: #FFFFFF; border: 1px solid var(--border-light) !important;">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                  <div>
+                    <h4 class="section-title mb-0" style="font-size: 1rem;">Distribusi Kesesuaian</h4>
+                    <p class="section-subtitle mb-0">Proporsi status hasil evaluasi item PO</p>
+                  </div>
+                </div>
+                <div class="row align-items-center my-auto g-2">
+                  <div class="col-6">
+                    <div style="position: relative; height: 155px;">
+                      <canvas id="conformityDoughnutChart"></canvas>
+                    </div>
+                  </div>
+                  <div class="col-6" id="conformityLegendList" style="font-size: 0.78rem;">
+                    <!-- Injected via JS -->
+                  </div>
+                </div>
+                <div class="mt-3 pt-3 border-top">
+                  <div class="text-uppercase fw-bold text-muted mb-2" style="font-size: 0.68rem; letter-spacing: 0.6px;" id="priorityBoxTitle">
+                    <i class="bi bi-lightning-fill text-warning me-1"></i>Tindak Lanjut Prioritas
+                  </div>
+                  <div id="priorityTasksList" class="d-flex flex-column gap-2"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. Section Header: Recent Evaluations with Filter Chips -->
+          <div class="d-flex align-items-center justify-content-between section-header-row mt-2 mb-1 flex-wrap gap-2">
+            <div>
+              <h3 class="section-title mb-0">Evaluasi Kesesuaian Kuantitas Terbaru</h3>
+              <p class="section-subtitle mb-0">Data komparasi penerimaan fisik riil terhadap purchase order aktif.</p>
+            </div>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <div class="d-flex align-items-center gap-1 flex-wrap" id="evalFilterChips">
+                <button type="button" class="filter-chip active" data-eval-filter="all">Semua</button>
+                <button type="button" class="filter-chip" data-eval-filter="Sesuai">Sesuai</button>
+                <button type="button" class="filter-chip" data-eval-filter="Under-supply">Under-supply</button>
+                <button type="button" class="filter-chip" data-eval-filter="Over-supply">Over-supply</button>
+              </div>
+              <a href="purchase-order.html" class="btn btn-sm btn-secondary-custom py-1 px-3 text-decoration-none" style="font-size: 0.78rem;">
+                Lihat Semua PO <i class="bi bi-arrow-right ms-1"></i>
+              </a>
+            </div>
+          </div>
+
+          <!-- 6. Dynamic Evaluation List Rows -->
+          <div class="list-container" id="dashboardRecentList">
+            <!-- Injected via JavaScript -->
+          </div>
+
+        </section>
+      </main>
+
+    </div>
+  </div>
+
+  <!-- CDN Dependencies -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Application Foundation Scripts -->
+  <script src="assets/js/rules.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/app.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // 1. Role Guard & Auth Check
+      const currentUser = SupplierAuth.getCurrentUser();
+      if (!currentUser) {
+        window.location.href = 'index.html';
+        return;
+      }
+
+      // 2. Initialize shell layout
+      SupplierApp.initShell({
+        pageTitle: 'Dashboard',
+        activeNavId: 'dashboard'
+      });
+
+      // 3. Personalize greeting banner & role quick actions
+      const greetingTitle = document.getElementById('greetingUserTitle');
+      const greetingBadge = document.getElementById('greetingRoleBadge');
+      const greetingSub = document.getElementById('greetingRoleSub');
+      const quickLinksEl = document.getElementById('greetingQuickLinks');
+
+      if (greetingTitle) {
+        greetingTitle.innerText = `Halo, ${currentUser.nama_lengkap}`;
+      }
+      if (greetingBadge) {
+        greetingBadge.innerText = `Portal ${currentUser.nama_role}`;
+      }
+
+      const role = currentUser.nama_role;
+      if (role === 'Staf Purchasing') {
+        greetingSub.innerText = 'Kelola data pemasok, terbitkan Purchase Order baru, dan pantau pemenuhan pasokan PT Jidoka Result Indonesia.';
+        quickLinksEl.innerHTML = `
+          <a href="buat-po.html" class="btn-primary-custom py-2 px-3" style="font-size: 0.8rem;"><i class="bi bi-plus-circle"></i> Buat PO Baru</a>
+          <a href="pemasok.html" class="btn-secondary-custom py-2 px-3 bg-white" style="font-size: 0.8rem;"><i class="bi bi-truck"></i> Kelola Pemasok</a>
+        `;
+      } else if (role === 'Staf Gudang') {
+        greetingSub.innerText = 'Catat penerimaan barang fisik sesuai Surat Jalan (DO) dan evaluasi kesesuaian kuantitas secara langsung.';
+        quickLinksEl.innerHTML = `
+          <a href="penerimaan.html" class="btn-primary-custom py-2 px-3" style="font-size: 0.8rem;"><i class="bi bi-box-seam"></i> Input Penerimaan DO</a>
+          <a href="purchase-order.html" class="btn-secondary-custom py-2 px-3 bg-white" style="font-size: 0.8rem;"><i class="bi bi-file-earmark-text"></i> Cek PO Terbuka</a>
+        `;
+      } else if (role === 'Manajer Pengadaan') {
+        greetingSub.innerText = 'Pantau kinerja pemasok, analisis penyimpangan kuantitas, dan unduh laporan pengadaan eksekutif.';
+        quickLinksEl.innerHTML = `
+          <a href="laporan.html" class="btn-primary-custom py-2 px-3" style="font-size: 0.8rem;"><i class="bi bi-graph-up-arrow"></i> Buka Laporan Lengkap</a>
+          <a href="purchase-order.html" class="btn-secondary-custom py-2 px-3 bg-white" style="font-size: 0.8rem;"><i class="bi bi-eye"></i> Tinjau Daftar PO</a>
+        `;
+      } else {
+        greetingSub.innerText = 'Kontrol penuh manajemen akun karyawan, master pemasok, transaksi PO, dan audit performa sistem.';
+        quickLinksEl.innerHTML = `
+          <a href="kelola-akun.html" class="btn-primary-custom py-2 px-3" style="font-size: 0.8rem;"><i class="bi bi-people"></i> Kelola Akun Pengguna</a>
+          <a href="laporan.html" class="btn-secondary-custom py-2 px-3 bg-white" style="font-size: 0.8rem;"><i class="bi bi-graph-up-arrow"></i> Lihat Laporan</a>
+        `;
+      }
+
+      // 4. Load collections
+      const evals = SupplierDB.getAll('quantity_evaluation') || [];
+      const pos = SupplierDB.getAll('purchase_order') || [];
+      const suppliers = SupplierDB.getAll('supplier') || [];
+      const items = SupplierDB.getAll('item') || [];
+      const poDetails = SupplierDB.getAll('po_detail') || [];
+      const receiptDetails = SupplierDB.getAll('receipt_detail') || [];
+
+      const sesuaiCount = evals.filter(e => e.status_kesesuaian === 'Sesuai').length;
+      const underCount = evals.filter(e => e.status_kesesuaian === 'Under-supply').length;
+      const overCount = evals.filter(e => e.status_kesesuaian === 'Over-supply').length;
+
+      document.getElementById('statTotalPO').innerText = pos.length;
+      document.getElementById('statSesuai').innerText = sesuaiCount;
+      document.getElementById('statUnderSupply').innerText = underCount;
+      document.getElementById('statOverSupply').innerText = overCount;
+
+      const avgCompliance = evals.length > 0
+        ? Math.round((evals.reduce((s, e) => s + (Number(e.persentase_kesesuaian) || 0), 0) / evals.length) * 10) / 10
+        : 0;
+      const sesuaiHargaCount = evals.filter(e => (e.status_harga || 'Sesuai') === 'Sesuai').length;
+      document.getElementById('avgComplianceBadge').innerHTML = `<i class="bi bi-speedometer2 text-primary me-1"></i> Qty: <strong>${avgCompliance}%</strong> &bull; Harga Sesuai: <strong>${sesuaiHargaCount}/${evals.length}</strong>`;
+
+      const openCount = pos.filter(p => p.status_po === 'Open').length;
+      document.getElementById('overviewDynamicSubtitle').innerText =
+        `Data komparasi riil dari ${pos.length} Purchase Order (${openCount} berstatus Terbuka) & ${evals.length} item evaluasi.`;
+
+      // 5. Render Chart.js Visuals
+      if (typeof Chart !== 'undefined') {
+        // Monthly Volume Grouped Bar Chart
+        const monthBuckets = {};
+        const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        pos.forEach(po => {
+          const ym = (po.tanggal_po || '').slice(0, 7);
+          if (!ym) return;
+          if (!monthBuckets[ym]) monthBuckets[ym] = { ordered: 0, received: 0 };
+          const lines = poDetails.filter(d => d.po_id === po.po_id);
+          lines.forEach(l => {
+            monthBuckets[ym].ordered += Number(l.qty_dipesan) || 0;
+            monthBuckets[ym].received += SupplierRules.calculateCumulativeQty(l.po_detail_id, receiptDetails);
+          });
+        });
+
+        const sortedKeys = Object.keys(monthBuckets).sort();
+        const labels = sortedKeys.map(k => {
+          const [yr, mo] = k.split('-');
+          return `${monthNames[Number(mo) - 1] || mo} ${yr}`;
+        });
+        const orderedData = sortedKeys.map(k => monthBuckets[k].ordered);
+        const receivedData = sortedKeys.map(k => monthBuckets[k].received);
+
+        new Chart(document.getElementById('monthlyVolumeChart'), {
+          type: 'bar',
+          data: {
+            labels: labels,
+            datasets: [
+              {
+                label: 'Qty Dipesan (PO)',
+                data: orderedData,
+                backgroundColor: '#8ADDF9',
+                borderRadius: 8,
+                barPercentage: 0.72
+              },
+              {
+                label: 'Qty Diterima (DO)',
+                data: receivedData,
+                backgroundColor: '#00AEEB',
+                borderRadius: 8,
+                barPercentage: 0.72
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: 'top',
+                align: 'end',
+                labels: { boxWidth: 12, usePointStyle: true, font: { family: 'Poppins', size: 11 } }
+              }
+            },
+            scales: {
+              x: { grid: { display: false }, ticks: { font: { family: 'Poppins', size: 11 } } },
+              y: { beginAtZero: true, grid: { color: '#F0EEF6' }, ticks: { font: { family: 'Poppins', size: 11 } } }
+            }
+          }
+        });
+
+        // Conformity Doughnut Chart
+        new Chart(document.getElementById('conformityDoughnutChart'), {
+          type: 'doughnut',
+          data: {
+            labels: ['Sesuai', 'Under-supply', 'Over-supply'],
+            datasets: [{
+              data: [sesuaiCount, underCount, overCount],
+              backgroundColor: ['#1FA971', '#EE9B27', '#EE5D78'],
+              borderWidth: 2,
+              borderColor: '#FFFFFF',
+              hoverOffset: 4
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '66%',
+            plugins: { legend: { display: false } }
+          }
+        });
+
+        const totalEv = evals.length || 1;
+        document.getElementById('conformityLegendList').innerHTML = `
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span><i class="bi bi-circle-fill me-1" style="color: #1FA971; font-size: 0.55rem;"></i>Sesuai</span>
+            <strong>${sesuaiCount} (${Math.round((sesuaiCount / totalEv) * 100)}%)</strong>
+          </div>
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span><i class="bi bi-circle-fill me-1" style="color: #EE9B27; font-size: 0.55rem;"></i>Under</span>
+            <strong>${underCount} (${Math.round((underCount / totalEv) * 100)}%)</strong>
+          </div>
+          <div class="d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-circle-fill me-1" style="color: #EE5D78; font-size: 0.55rem;"></i>Over</span>
+            <strong>${overCount} (${Math.round((overCount / totalEv) * 100)}%)</strong>
+          </div>
+        `;
+      }
+
+      // 6. Priority Tasks Box (from real alerts)
+      const alerts = SupplierApp.buildLiveNotifications(currentUser);
+      const priorityEl = document.getElementById('priorityTasksList');
+      if (alerts.length === 0) {
+        priorityEl.innerHTML = `<div class="text-muted small"><i class="bi bi-check-circle-fill text-success me-1"></i>Tidak ada PO yang memerlukan tindakan mendesak.</div>`;
+      } else {
+        priorityEl.innerHTML = alerts.slice(0, 2).map(a => `
+          <a href="${a.href}" class="d-flex align-items-center justify-content-between p-2 rounded-3 text-decoration-none border" style="background: #F4FAFD; border-color: var(--border-light) !important; transition: background 0.15s;">
+            <div class="d-flex align-items-center gap-2" style="min-width: 0;">
+              <i class="bi ${a.icon}" style="color: ${a.color};"></i>
+              <div class="text-truncate" style="font-size: 0.75rem; font-weight: 600; color: var(--text);">${SupplierApp.escapeHtml(a.title)}</div>
+            </div>
+            <i class="bi bi-chevron-right text-muted" style="font-size: 0.72rem;"></i>
+          </a>
+        `).join('');
+      }
+
+      // 7. Render Recent Evaluations with interactive Filter Chips
+      let activeEvalFilter = 'all';
+      const recentListContainer = document.getElementById('dashboardRecentList');
+      const filterChips = document.querySelectorAll('#evalFilterChips .filter-chip');
+
+      function renderRecentList() {
+        if (!recentListContainer) return;
+        let filtered = [...evals].reverse();
+        if (activeEvalFilter !== 'all') {
+          filtered = filtered.filter(e => e.status_kesesuaian === activeEvalFilter);
+        }
+        const recentEvals = filtered.slice(0, 5);
+
+        if (recentEvals.length === 0) {
+          recentListContainer.innerHTML = `
+            <div class="empty-state-box py-4">
+              <div class="empty-state-icon"><i class="bi bi-inbox"></i></div>
+              <div class="empty-state-title">Tidak Ada Data untuk Kategori Ini</div>
+              <div class="empty-state-desc">Belum ada evaluasi dengan status ${SupplierApp.escapeHtml(activeEvalFilter)}.</div>
+            </div>
+          `;
+          return;
+        }
+
+        recentListContainer.innerHTML = recentEvals.map(ev => {
+          const line = poDetails.find(d => d.po_detail_id === ev.po_detail_id) || {};
+          const parentPO = pos.find(p => p.po_id === line.po_id) || {};
+          const sup = suppliers.find(s => s.supplier_id === parentPO.supplier_id) || { nama_supplier: 'Pemasok Terdaftar' };
+          const it = items.find(i => i.item_id === line.item_id) || { nama_barang: 'Material Pesanan', satuan: 'Unit' };
+
+          let thumbStyle = 'background: #EAF8F2; color: var(--success); border-color: rgba(47, 174, 122, 0.3);';
+          let thumbIcon = 'bi-box-seam-fill';
+
+          if (ev.status_kesesuaian === 'Under-supply') {
+            thumbStyle = 'background: #FEF6EB; color: var(--warning); border-color: rgba(242, 169, 59, 0.3);';
+            thumbIcon = 'bi-exclamation-triangle-fill';
+          } else if (ev.status_kesesuaian === 'Over-supply') {
+            thumbStyle = 'background: #FEECEE; color: var(--danger); border-color: rgba(229, 72, 77, 0.3);';
+            thumbIcon = 'bi-arrow-up-right-circle-fill';
+          }
+
+          let selisihText = `<strong class="text-success">0</strong>`;
+          if (ev.selisih_qty < 0) {
+            selisihText = `<strong class="text-danger">${ev.selisih_qty} ${it.satuan}</strong>`;
+          } else if (ev.selisih_qty > 0) {
+            selisihText = `<strong class="text-warning">+${ev.selisih_qty} ${it.satuan}</strong>`;
+          }
+
+          const canReceive = (role === 'Staf Gudang' || role === 'Admin Sistem') && parentPO.status_po === 'Open';
+
+          const hargaPO = ev.harga_po_satuan || line.harga_satuan || it.harga_standar || 0;
+          const hargaAktual = ev.harga_aktual_rata || hargaPO;
+          const statusHarga = ev.status_harga || SupplierRules.determinePriceConformityStatus(hargaAktual, hargaPO);
+
+          return `
+            <div class="list-row-card">
+              <div class="list-row-left">
+                <div class="list-row-thumb" style="${thumbStyle}">
+                  <i class="bi ${thumbIcon}"></i>
+                </div>
+                <div class="list-row-details" style="flex: 1;">
+                  <div class="list-row-title">${SupplierApp.escapeHtml(parentPO.no_po || 'PO')} &bull; ${SupplierApp.escapeHtml(sup.nama_supplier)}</div>
+                  <div class="list-row-subtitle mb-1">
+                    ${SupplierApp.escapeHtml(it.nama_barang)} &bull; Qty: <strong>${ev.total_diterima_kumulatif}/${ev.total_dipesan} ${it.satuan}</strong> &bull; Harga: <strong>${SupplierRules.formatRupiah(hargaAktual)}</strong> (PO: ${SupplierRules.formatRupiah(hargaPO)})
+                  </div>
+                  <div style="max-width: 240px;">
+                    ${SupplierApp.renderProgressBar(ev.persentase_kesesuaian, ev.status_kesesuaian)}
+                  </div>
+                </div>
+              </div>
+              <div class="list-row-right flex-wrap">
+                ${SupplierApp.getStatusBadgeHtml(ev.status_kesesuaian, ev.persentase_kesesuaian + '%')}
+                ${SupplierApp.getPriceBadgeHtml(statusHarga)}
+                ${canReceive ? `
+                  <a href="penerimaan.html?po_id=${parentPO.po_id}" class="action-icon-btn success" title="Catat Penerimaan Lanjutan">
+                    <i class="bi bi-box-seam"></i>
+                  </a>
+                ` : ''}
+                <a href="detail-evaluasi.html?po_id=${parentPO.po_id || 1}" class="action-icon-btn" title="Lihat Detail &amp; Audit">
+                  <i class="bi bi-eye"></i>
+                </a>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      filterChips.forEach(chip => {
+        chip.addEventListener('click', () => {
+          filterChips.forEach(c => c.classList.remove('active'));
+          chip.classList.add('active');
+          activeEvalFilter = chip.getAttribute('data-eval-filter');
+          renderRecentList();
+        });
+      });
+
+      // Clickable Stat Cards sync with filter chips
+      document.querySelectorAll('#statsOverviewGrid .stat-card[data-stat-filter]').forEach(card => {
+        card.style.cursor = 'pointer';
+        card.addEventListener('click', () => {
+          const targetFilter = card.getAttribute('data-stat-filter');
+          activeEvalFilter = targetFilter;
+          filterChips.forEach(c => {
+            c.classList.toggle('active', c.getAttribute('data-eval-filter') === targetFilter);
+          });
+          renderRecentList();
+          recentListContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+      });
+
+      renderRecentList();
+    });
+  </script>
+</body>
+</html>

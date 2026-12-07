@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Akses Ditolak - SupplierTrack</title>
+
+  <!-- Google Fonts: Merriweather & Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,300&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap 5 CSS (CDN) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Bootstrap Icons (CDN) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+  <!-- Custom SupplierTrack Design System -->
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+  <!-- Decorative Blobs -->
+  <div class="canvas-blob blob-1"></div>
+  <div class="canvas-blob blob-2"></div>
+  <div class="canvas-blob blob-3"></div>
+
+  <div class="app-wrapper">
+    <div class="login-card text-center" style="width: 100%; max-width: 500px;">
+      <img src="assets/img/logo-jidoka.png" alt="Logo PT Jidoka" class="brand-logo-img mb-3 mx-auto">
+      <div class="modal-icon-badge danger mx-auto mb-3" style="width: 68px; height: 68px; font-size: 2rem;">
+        <i class="bi bi-shield-x"></i>
+      </div>
+
+      <h2 class="brand-name mb-2" style="font-size: 1.4rem; color: var(--danger);">Akses Ditolak (403)</h2>
+      
+      <p class="text-muted mb-3" style="font-size: 0.85rem; line-height: 1.6;">
+        Maaf, akun Anda tidak memiliki hak akses atau wewenang untuk membuka halaman ini sesuai pembagian peran dalam sistem pengadaan PT Jidoka Result Indonesia.
+      </p>
+
+      <!-- Current Role Context Box -->
+      <div id="roleInfoBox" class="p-3 rounded-3 border text-start mb-4 d-none" style="background: #F4FAFD; border-color: var(--border-light) !important; font-size: 0.78rem;">
+        <div class="fw-bold text-dark mb-1"><i class="bi bi-person-badge text-primary me-1"></i>Sesi Aktif: <span id="deniedUserName">-</span></div>
+        <div class="text-muted mb-2">Peran: <span class="badge-open" id="deniedUserRole">-</span></div>
+        <div class="text-muted" id="deniedRoleMenus"></div>
+      </div>
+
+      <div class="d-flex flex-column gap-2">
+        <a href="dashboard.html" class="btn-primary-custom justify-content-center">
+          <i class="bi bi-house-door"></i> Kembali ke Dashboard
+        </a>
+        <a href="index.html" class="btn-secondary-custom justify-content-center">
+          <i class="bi bi-arrow-repeat"></i> Ganti Akun / Masuk Ulang
+        </a>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="assets/js/rules.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const user = SupplierAuth.getCurrentUser();
+      if (user) {
+        document.getElementById('roleInfoBox').classList.remove('d-none');
+        document.getElementById('deniedUserName').innerText = user.nama_lengkap;
+        document.getElementById('deniedUserRole').innerText = user.nama_role;
+        const allowed = SupplierAuth.getMenuForRole(user.nama_role) || [];
+        document.getElementById('deniedRoleMenus').innerHTML =
+          'Halaman yang dapat diakses: ' + allowed.map(m => `<a href="${m.href}" class="fw-semibold text-primary text-decoration-none">${m.title}</a>`).join(', ');
+      }
+    });
+  </script>
+</body>
+</html>
