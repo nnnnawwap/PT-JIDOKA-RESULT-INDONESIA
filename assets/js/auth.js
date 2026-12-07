@@ -1,5 +1,5 @@
 /**
- * SupplierTrack - Authentication, Registration Security, OTP, Multi-Session & Role Guard
+ * SupplierTrack - Authentication, Registration Security, OTP, Multi-Session, Role Guard & Realtime Firebase Sync
  * Client: PT Jidoka Result Indonesia
  */
 
@@ -20,6 +20,17 @@
   const LOCKOUT_KEY = 'suppliertrack_login_guard';
   const OTP_STORE_KEY = 'suppliertrack_otp_store';
   const COMPANY_INVITE_CODE = 'JIDOKA-2026';
+
+  // Konfigurasi Firebase Proyek pt-jidoka-web
+  const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyD6_gMcU-CmmhGrVYXiebfFiKdcoFQJOYo",
+    authDomain: "pt-jidoka-web.firebaseapp.com",
+    projectId: "pt-jidoka-web",
+    storageBucket: "pt-jidoka-web.firebasestorage.app",
+    messagingSenderId: "86146140142",
+    appId: "1:86146140142:web:121bc1065d4c921243b0ff",
+    measurementId: "G-9ELW6QKH3M"
+  };
 
   const ROLE_MENUS = {
     'Admin Sistem': [
@@ -53,6 +64,14 @@
   };
 
   const memoryFallback = {};
+  let firestoreDb = null;
+  let firebaseConnected = false;
+  let isApplyingRemoteSync = false;
+  let dbHooked = false;
+
+  function getDB() {
+    return dbModule || (typeof window !== 'undefined' ? window.SupplierDB : null);
+  }
 
   function getStorage() {
     return typeof localStorage !== 'undefined' ? localStorage : null;
@@ -76,6 +95,257 @@
     else memoryFallback[key] = str;
   }
 
+  // =========================================================================
+  // REALTIME FIREBASE CLOUD FIRESTORE SYNC ENGINE
+  // =========================================================================
+
+  function loadScriptOnce(src) {
+    return new Promise((resolve, reject) => {
+      if (typeof document === 'undefined') return reject(new Error('No DOM'));
+      const existing = document.querySelector(`script[src="${src}"]`);
+      if (existing) {
+        if (existing.dataset.loaded === 'true') return resolve();
+        existing.addEventListener('load', () => resolve());
+        existing.addEventListener('error', (e) => reject(e));
+        return;
+      }
+      const script = document.createElement('script');
+      script.src = src;
+      script.async = true;
+      script.onload = () => {
+        script.dataset.loaded = 'true';
+        resolve();
+      };
+      script.onerror = (e) => reject(e);
+      document.head.appendChild(script);
+    });
+  }
+
+  function pushUserToFirestore(userObj) {
+    if (!firestoreDb || !userObj || !userObj.username) return;
+    const docId = String(userObj.username).trim().toLowerCase();
+    const cleanPayload = {
+      user_id: Number(userObj.user_id) || Date.now(),
+      role_id: Number(userObj.role_id) || 2,
+      nama_lengkap: String(userObj.nama_lengkap || ''),
+      username: docId,
+      email: String(userObj.email || '').trim().toLowerCase(),
+      no_hp: String(userObj.no_hp || '').trim(),
+      password: String(userObj.password || ''),
+      security_question: String(userObj.security_question || ''),
+      security_answer: String(userObj.security_answer || ''),
+      status_aktif: userObj.status_aktif !== false,
+      is_demo: Boolean(userObj.is_demo),
+      updated_at: new Date().toISOString()
+    };
+
+    firestoreDb
+      .collection('users')
+      .doc(docId)
+      .set(cleanPayload, { merge: true })
+      .catch((err) => console.warn('[SupplierAuth] Gagal mengirim data akun ke Firestore:', err));
+  }
+
+  function deleteUserFromFirestore(username) {
+    if (!firestoreDb || !username) return;
+    const docId = String(username).trim().toLowerCase();
+    firestoreDb
+      .collection('users')
+      .doc(docId)
+      .delete()
+      .catch((err) => console.warn('[SupplierAuth] Gagal menghapus akun di Firestore:', err));
+  }
+
+  function hookSupplierDBMutations() {
+    const db = getDB();
+    if (!db || dbHooked) return;
+    dbHooked = true;
+
+    if (typeof db.insert === 'function') {
+      const origInsert = db.insert.bind(db);
+      db.insert = function (table, record) {
+        const result = origInsert(table, record);
+        if (table === 'users' && !isApplyingRemoteSync && result) {
+          pushUserToFirestore(result);
+        }
+        return result;
+      };
+    }
+
+    if (typeof db.update === 'function') {
+      const origUpdate = db.update.bind(db);
+      db.update = function (table, id, updates) {
+        const result = origUpdate(table, id, updates);
+        if (table === 'users' && !isApplyingRemoteSync && result) {
+          pushUserToFirestore(result);
+        }
+        return result;
+      };
+    }
+
+    const removeMethodName = typeof db.remove === 'function' ? 'remove' : (typeof db.delete === 'function' ? 'delete' : null);
+    if (removeMethodName) {
+      const origRemove = db[removeMethodName].bind(db);
+      db[removeMethodName] = function (table, id) {
+        let targetUser = null;
+        if (table === 'users' && !isApplyingRemoteSync) {
+          targetUser = db.getAll('users').find((u) => String(u.user_id) === String(id));
+        }
+        const result = origRemove(table, id);
+        if (table === 'users' && !isApplyingRemoteSync && targetUser) {
+          deleteUserFromFirestore(targetUser.username);
+        }
+        return result;
+      };
+    }
+  }
+
+  function syncActiveSessionWithLatestUsers(latestUsers) {
+    const current = getCurrentUser();
+    if (!current || !Array.isArray(latestUsers)) return;
+
+    const matched = latestUsers.find(
+      (u) => String(u.username).toLowerCase() === String(current.username).toLowerCase()
+    );
+    if (!matched) return;
+
+    if (matched.status_aktif === false) {
+      logout(true);
+      return;
+    }
+
+    const db = getDB();
+    const roles = db ? db.getAll('role') : [];
+    const role = roles.find((r) => Number(r.role_id) === Number(matched.role_id));
+    const roleName = role ? role.nama_role : current.nama_role;
+
+    if (matched.nama_lengkap !== current.nama_lengkap || roleName !== current.nama_role) {
+      setCurrentUser({
+        ...current,
+        user_id: matched.user_id,
+        role_id: matched.role_id,
+        nama_role: roleName,
+        nama_lengkap: matched.nama_lengkap,
+        email: matched.email || current.email
+      });
+    }
+  }
+
+  function startRealtimeUsersListener() {
+    const db = getDB();
+    if (!firestoreDb || !db) return;
+
+    hookSupplierDBMutations();
+
+    firestoreDb.collection('users').onSnapshot(
+      (snapshot) => {
+        firebaseConnected = true;
+        isApplyingRemoteSync = true;
+
+        try {
+          const localUsers = db.getAll('users') || [];
+
+          // Jika koleksi users di Firestore masih kosong, unggah data awal lokal ke Firestore
+          if (snapshot.empty) {
+            localUsers.forEach((u) => pushUserToFirestore(u));
+            return;
+          }
+
+          const remoteMap = new Map();
+          snapshot.forEach((docSnap) => {
+            const data = docSnap.data();
+            if (data && data.username) {
+              remoteMap.set(String(data.username).toLowerCase(), data);
+            }
+          });
+
+          // Sinkronkan setiap akun dari Firestore ke penyimpanan lokal browser
+          remoteMap.forEach((remoteUser, uname) => {
+            const existingLocal = localUsers.find(
+              (u) => String(u.username).toLowerCase() === uname
+            );
+            if (existingLocal) {
+              db.update('users', existingLocal.user_id, {
+                role_id: remoteUser.role_id,
+                nama_lengkap: remoteUser.nama_lengkap,
+                email: remoteUser.email,
+                no_hp: remoteUser.no_hp,
+                password: remoteUser.password,
+                security_question: remoteUser.security_question,
+                security_answer: remoteUser.security_answer,
+                status_aktif: remoteUser.status_aktif,
+                is_demo: Boolean(remoteUser.is_demo)
+              });
+            } else {
+              db.insert('users', {
+                role_id: remoteUser.role_id,
+                nama_lengkap: remoteUser.nama_lengkap,
+                username: uname,
+                email: remoteUser.email,
+                no_hp: remoteUser.no_hp,
+                password: remoteUser.password,
+                security_question: remoteUser.security_question,
+                security_answer: remoteUser.security_answer,
+                status_aktif: remoteUser.status_aktif !== false,
+                is_demo: Boolean(remoteUser.is_demo)
+              });
+            }
+          });
+
+          // Unggah akun lokal baru yang belum ada di Firestore (misalnya dibuat saat offline)
+          localUsers.forEach((localU) => {
+            const uname = String(localU.username).toLowerCase();
+            if (!remoteMap.has(uname)) {
+              pushUserToFirestore(localU);
+            }
+          });
+
+          const updatedUsers = db.getAll('users') || [];
+          syncActiveSessionWithLatestUsers(updatedUsers);
+
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(
+              new CustomEvent('suppliertrack:users-synced', { detail: updatedUsers })
+            );
+          }
+        } finally {
+          isApplyingRemoteSync = false;
+        }
+      },
+      (error) => {
+        firebaseConnected = false;
+        console.warn('[SupplierAuth] Koneksi realtime Firestore terganggu, memakai mode lokal:', error);
+      }
+    );
+  }
+
+  function initFirebaseRealtime() {
+    if (typeof window === 'undefined') return;
+    hookSupplierDBMutations();
+
+    Promise.resolve()
+      .then(() => {
+        if (window.firebase && window.firebase.firestore) return;
+        return loadScriptOnce('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js')
+          .then(() => loadScriptOnce('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js'));
+      })
+      .then(() => {
+        if (!window.firebase) return;
+        if (!window.firebase.apps.length) {
+          window.firebase.initializeApp(FIREBASE_CONFIG);
+        }
+        firestoreDb = window.firebase.firestore();
+        startRealtimeUsersListener();
+      })
+      .catch((err) => {
+        console.warn('[SupplierAuth] Firebase SDK belum termuat, berjalan dengan penyimpanan lokal:', err);
+      });
+  }
+
+  // =========================================================================
+  // SESSION, LOCKOUT, LOGIN, REGISTER & ROLE GUARD
+  // =========================================================================
+
   function getCurrentUser() {
     return readJson(SESSION_KEY, null);
   }
@@ -98,22 +368,15 @@
     writeJson(ACTIVE_SESSIONS_KEY, sessions);
   }
 
-  /**
-   * Returns all currently logged-in accounts that share the SAME role as the active user.
-   */
   function getSameRoleSwitchableSessions() {
     const current = getCurrentUser();
     if (!current) return [];
     const sessions = getLoggedInSessions();
-    // Ensure current user is included if missing
     const hasCurrent = sessions.some(s => String(s.user_id) === String(current.user_id));
     const pool = hasCurrent ? sessions : [...sessions, current];
     return pool.filter(s => s.nama_role === current.nama_role);
   }
 
-  /**
-   * Switches active session to another already-logged-in account of the SAME role.
-   */
   function switchActiveSession(targetUserId) {
     const current = getCurrentUser();
     if (!current) return { success: false, message: 'Tidak ada sesi aktif.' };
@@ -164,13 +427,6 @@
     writeJson(LOCKOUT_KEY, { attempts: 0, lockedUntil: 0 });
   }
 
-  /**
-   * Authenticates user with Role verification and Real vs Demo mode separation.
-   * @param {string} username
-   * @param {string} password
-   * @param {string} [selectedRole]
-   * @param {Object} [options] { mode?: 'real'|'demo' }
-   */
   function login(username, password, selectedRole, options = {}) {
     const lock = getLoginLockState();
     if (lock.isLocked) {
@@ -189,8 +445,9 @@
     const cleanUsername = String(username).trim().toLowerCase();
     const cleanPassword = String(password).trim();
 
-    const users = dbModule.getAll('users');
-    const roles = dbModule.getAll('role');
+    const db = getDB();
+    const users = db.getAll('users');
+    const roles = db.getAll('role');
 
     const matchedUser = users.find(
       (u) => String(u.username).toLowerCase() === cleanUsername && u.password === cleanPassword
@@ -214,7 +471,6 @@
       return { success: false, message: 'Akun Anda sedang dinonaktifkan. Hubungi Administrator.' };
     }
 
-    // Separate Real vs Demo login modes cleanly
     const isDemoAccount = Boolean(matchedUser.is_demo);
     if (options.mode === 'real' && isDemoAccount) {
       return {
@@ -270,9 +526,6 @@
     return login(username, 'demo123', undefined, { mode: 'demo' });
   }
 
-  /**
-   * Logs out ONLY the currently active user (removes them from saved active sessions pool).
-   */
   function logout(redirect = true) {
     const current = getCurrentUser();
     const storage = getStorage();
@@ -399,7 +652,8 @@
       return { success: false, message: 'Kata sandi belum memenuhi seluruh kriteria keamanan.' };
     }
 
-    const users = dbModule.getAll('users');
+    const db = getDB();
+    const users = db.getAll('users');
     if (users.some(u => String(u.username).toLowerCase() === username)) {
       return { success: false, message: 'Username sudah terdaftar. Gunakan username lain.' };
     }
@@ -407,7 +661,7 @@
       return { success: false, message: 'Email sudah digunakan oleh akun lain.' };
     }
 
-    const created = dbModule.insert('users', {
+    const created = db.insert('users', {
       role_id: roleId,
       nama_lengkap: nama,
       username,
@@ -420,6 +674,9 @@
       is_demo: false
     });
 
+    // Pastikan data langsung terkirim ke Firebase Firestore secara realtime
+    pushUserToFirestore(created);
+
     return { success: true, user: created };
   }
 
@@ -427,8 +684,9 @@
     const clean = String(identifier || '').trim().toLowerCase();
     if (!clean) return { success: false, message: 'Masukkan username atau email terdaftar.' };
 
-    const users = dbModule.getAll('users');
-    const roles = dbModule.getAll('role');
+    const db = getDB();
+    const users = db.getAll('users');
+    const roles = db.getAll('role');
     const user = users.find(
       u => String(u.username).toLowerCase() === clean || (u.email && String(u.email).toLowerCase() === clean)
     );
@@ -470,10 +728,12 @@
     if (!strength.isValid) {
       return { success: false, message: 'Kata sandi baru harus memenuhi syarat keamanan (min 8 karakter, huruf besar, kecil, angka/simbol).' };
     }
-    const updated = dbModule.update('users', Number(userId), { password: String(newPassword) });
+    const db = getDB();
+    const updated = db.update('users', Number(userId), { password: String(newPassword) });
     if (!updated) {
       return { success: false, message: 'Gagal memperbarui kata sandi.' };
     }
+    pushUserToFirestore(updated);
     clearFailedAttempts();
     return { success: true };
   }
@@ -515,10 +775,13 @@
       cleanUpdates.password = updates.password.trim();
     }
 
-    const updatedDbUser = dbModule.update('users', current.user_id, cleanUpdates);
+    const db = getDB();
+    const updatedDbUser = db.update('users', current.user_id, cleanUpdates);
     if (!updatedDbUser) {
       return { success: false, message: 'Gagal memperbarui data pengguna.' };
     }
+
+    pushUserToFirestore(updatedDbUser);
 
     const newSession = {
       ...current,
@@ -527,6 +790,9 @@
     setCurrentUser(newSession);
     return { success: true, user: newSession };
   }
+
+  // Jalankan koneksi realtime Firestore otomatis saat halaman dimuat
+  initFirebaseRealtime();
 
   return {
     SESSION_KEY,
@@ -553,6 +819,7 @@
     resetPasswordWithOTP,
     requireAuth,
     getMenuForRole,
-    updateCurrentProfile
+    updateCurrentProfile,
+    isFirebaseConnected: () => firebaseConnected
   };
 });
